@@ -12,7 +12,7 @@
     "start": "node server.js",
     "dev": "node --env-file-if-exists=.env --watch server.js",
     "seed": "node --env-file-if-exists=.env scripts/seed.js",
-    "test": "node --test test/"
+    "test": "node --test test/api.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

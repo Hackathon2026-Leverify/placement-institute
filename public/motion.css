@@ -1,0 +1,177 @@
+/* ===== Motion layer: animated, cinematic look ===== */
+:root{--ease:cubic-bezier(.2,.7,.2,1);--glow:#ff6b1a}
+
+/* scroll progress */
+.progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:linear-gradient(90deg,#ff6b1a,#ffb37a);transform-origin:0 50%;transform:scaleX(var(--p,0));pointer-events:none}
+
+/* glass nav once you scroll */
+nav{transition:background .35s,backdrop-filter .35s,border-color .35s}
+nav.glass{background:rgba(23,24,26,.72);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+.links a{position:relative}
+.links a::after{content:"";position:absolute;left:11px;right:11px;bottom:6px;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.links a:hover::after{transform:scaleX(1)}
+.logo svg{transition:transform .6s var(--ease)}
+.logo:hover svg{transform:rotate(-8deg) scale(1.08)}
+
+/* ---------- hero ---------- */
+.hero{isolation:isolate}
+.hero .wrap{z-index:3}
+.aurora{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;translate:calc(var(--mx,0)*-18px) calc(var(--my,0)*-12px);transition:translate .6s var(--ease)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.38}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:-18vw;background:#ff6b1a;animation:drift1 16s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:34vw;height:34vw;left:22vw;top:30%;background:#c2185b;opacity:.22;animation:drift2 20s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:28vw;height:28vw;right:-6vw;top:-6vw;background:#ffb37a;opacity:.2;animation:drift3 14s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(14vw,10vw) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-10vw,-8vw) scale(.85)}}
+@keyframes drift3{to{transform:translate(-8vw,12vw) scale(1.2)}}
+.grain{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:.07;pointer-events:none;mix-blend-mode:overlay}
+.sparks{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.sparks b{position:absolute;bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#ffb37a;box-shadow:0 0 12px #ff6b1a;opacity:0;animation:spark var(--t) linear var(--d) infinite}
+@keyframes spark{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--x),-92vh);opacity:0}}
+
+/* headline: words rise out of a mask */
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.hero h1 .w>span{display:inline-block;transform:translateY(110%) rotate(4deg);animation:wordUp 1s var(--ease) forwards;animation-delay:calc(var(--i)*70ms + .15s)}
+@keyframes wordUp{to{transform:none}}
+.hl{background:linear-gradient(100deg,#ff6b1a 10%,#ffd2b0 45%,#ff6b1a 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wordUp 1s var(--ease) forwards,sheen 5s linear 1.4s infinite!important;animation-delay:calc(var(--i)*70ms + .15s),1.4s!important}
+@keyframes sheen{to{background-position:-220% 0}}
+.hero .lead,.hero .row{opacity:0;translate:0 24px;animation:fadeUp .9s var(--ease) forwards}
+.hero .lead{animation-delay:.85s}
+.hero .row{animation-delay:1.05s}
+@keyframes fadeUp{to{opacity:1;translate:0 0}}
+
+/* the climbing scene */
+.scene .par{translate:calc(var(--mx,0)*var(--k)*-14px) calc(var(--my,0)*var(--k)*-8px);transition:translate .7s var(--ease)}
+.scene .st{transform-box:fill-box;animation:stepIn 1s var(--ease) both;animation-delay:calc(var(--i)*110ms + .35s)}
+@keyframes stepIn{from{transform:translateY(120px);opacity:0}}
+.scene .st .edge{animation:edgeGlow 4s ease-in-out infinite;animation-delay:calc(var(--i)*.5s)}
+@keyframes edgeGlow{0%,100%{fill:#fff}50%{fill:#ffb37a}}
+.scene .bld{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.2s var(--ease) both;animation-delay:calc(var(--i)*80ms)}
+@keyframes grow{from{transform:scaleY(0)}}
+.scene .win{animation:twinkle 5s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes twinkle{0%,100%{opacity:1}45%{opacity:.25}55%{opacity:.9}}
+.scene .halo{transform-box:fill-box;transform-origin:center;opacity:.55;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.18);opacity:.3}}
+.scene .pp{animation:appear .8s var(--ease) 1.3s both,bob 2.6s ease-in-out calc(var(--d) + 2.1s) infinite}
+@keyframes appear{from{opacity:0;transform:translateY(-30px)}}
+@keyframes bob{50%{transform:translateY(-7px)}}
+
+.scrollcue{position:absolute;left:50%;bottom:22px;z-index:3;width:28px;height:46px;border:2px solid #ffffff88;border-radius:20px;translate:-50% 0;opacity:0;animation:fadeUp 1s var(--ease) 1.6s forwards}
+.scrollcue span{position:absolute;left:50%;top:8px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:var(--orange);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:translateY(0);opacity:1}70%{transform:translateY(16px);opacity:0}100%{opacity:0}}
+
+/* ---------- marquee ---------- */
+.marquee{overflow:hidden;background:var(--orange);color:var(--dark);border-block:1px solid #0002;padding:18px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee .track{display:flex;width:max-content;gap:0;animation:slide 48s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+.marquee span{font:800 clamp(22px,2.6vw,34px)/1 "Red Hat Display",sans-serif;letter-spacing:-.01em;white-space:nowrap;display:flex;align-items:center}
+.marquee span::after{content:"";width:12px;height:12px;margin:0 32px;background:var(--dark);transform:rotate(45deg)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- scroll reveal ---------- */
+.rv{opacity:0;translate:0 34px;filter:blur(8px);transition:opacity .9s var(--ease),translate .9s var(--ease),filter .9s var(--ease);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;translate:0 0;filter:none}
+.rv-l{translate:-46px 0}
+.rv-r{translate:46px 0}
+.rv-l.in,.rv-r.in{translate:0 0}
+.rv-s{translate:0 0;scale:.92}
+.rv-s.in{scale:1}
+.rv-s{transition-property:opacity,scale,filter}
+
+/* every page slides in when you open it */
+.page:not([hidden]){animation:pgIn .7s var(--ease)}
+@keyframes pgIn{from{opacity:0;translate:0 18px}}
+.open h1{animation:fadeUp 1s var(--ease) both;opacity:0;translate:0 30px}
+.open .lead{animation:fadeUp 1s var(--ease) .15s both;opacity:0;translate:0 30px}
+.open .row{animation:fadeUp 1s var(--ease) .3s both;opacity:0;translate:0 30px}
+.open.steps::after{animation:stairs 1.4s var(--ease) .25s both}
+@keyframes stairs{from{translate:18% 22%;opacity:0}}
+.open::before{content:"";position:absolute;width:520px;height:520px;right:-120px;top:-200px;border-radius:50%;background:radial-gradient(circle,#ff6b1a55,transparent 65%);animation:float 9s ease-in-out infinite alternate;pointer-events:none}
+.open.orange::before,.open.white::before{background:radial-gradient(circle,#ffffff66,transparent 65%)}
+@keyframes float{to{transform:translate(-80px,90px) scale(1.2)}}
+
+/* quote lights up word by word as you scroll */
+.say .sw{color:#ffffff30;transition:color .35s}
+.say .sw.lit{color:#fff}
+.say .sw.lit.o{color:var(--orange)}
+
+/* ---------- cards: spotlight + tilt ---------- */
+.co,.story,.door,.climb li,.learn li,.cols>div,.mod,.job,.uni,.regions button,.empty{position:relative}
+.co,.story,.empty,.regions button,.door{overflow:hidden}
+.spot::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--x,50%) var(--y,50%),#ff6b1a2e,transparent 45%);z-index:0}
+.orange .spot::before,.door.orange.spot::before{background:radial-gradient(420px circle at var(--x,50%) var(--y,50%),#ffffff59,transparent 45%)}
+.white .spot::before,.door.white.spot::before{background:radial-gradient(420px circle at var(--x,50%) var(--y,50%),#ff6b1a24,transparent 45%)}
+.spot:hover::before{opacity:1}
+.spot>*{position:relative;z-index:1}
+.co,.story{transition:transform .5s var(--ease),box-shadow .5s var(--ease),opacity .9s var(--ease),translate .9s var(--ease),filter .9s var(--ease);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.co:hover,.story:hover{box-shadow:0 24px 60px -20px #ff6b1a55,0 0 0 1px #ff6b1a55}
+.co .av{transition:transform .6s var(--ease)}
+.co:hover .av{transform:translateY(-4px) scale(1.08)}
+.climb li{transition:background .3s,transform .4s var(--ease)}
+.climb li:hover{transform:translateY(-8px)}
+.climb.rv-grow li{transform-origin:50% 100%;scale:1 0;transition:scale 1s var(--ease),background .3s,transform .4s var(--ease);transition-delay:calc(var(--i)*90ms)}
+.climb.rv-grow.in li{scale:1 1}
+.job{transition:background .3s,padding .4s var(--ease)}
+.job:hover{background:linear-gradient(90deg,#ff6b1a14,transparent 70%);padding-left:16px}
+.uni{transition:transform .3s var(--ease)}
+.uni:hover{transform:translateX(6px)}
+.uni:hover b{color:var(--orange)}
+.white .uni:hover b{color:#c94b00}
+.learn li::after,.cols>div::after{content:"";position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+.orange .cols>div::after{background:var(--dark)}
+.learn li:hover::after,.cols>div:hover::after{transform:scaleX(1)}
+.door{transition:background .4s}
+.door h2{transition:letter-spacing .5s var(--ease)}
+.door:hover h2{letter-spacing:.005em}
+
+/* buttons: shine + magnetic pull */
+.btn,button{position:relative;overflow:hidden;transition:background .2s,color .2s,border-color .2s,transform .35s var(--ease),box-shadow .35s}
+.btn:not(.ghost):not(.ink)::after,button:not(.ghost):not(.ink):not([role=tab])::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff8c,transparent);transform:skewX(-20deg);transition:left .7s var(--ease);pointer-events:none}
+.btn:hover::after,button:hover::after{left:130%}
+.btn:hover,button:not([role=tab]):hover{box-shadow:0 10px 30px -10px #ff6b1a99}
+.ink:hover{box-shadow:0 10px 30px -10px #0008}
+
+/* big numbers */
+.nums b{font-variant-numeric:tabular-nums}
+.nums>div{position:relative;padding-top:18px}
+.nums>div::before{content:"";position:absolute;left:0;top:0;height:3px;width:56px;background:var(--dark);transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease) .3s}
+.nums>div.in::before{transform:scaleX(1)}
+
+/* orange bands get a slow moving sheen */
+section.orange,.door.orange{background:linear-gradient(115deg,#ff6b1a 0%,#ff7f36 40%,#ff6b1a 60%,#ff5a0a 100%);background-size:250% 100%;animation:band 14s ease-in-out infinite alternate}
+@keyframes band{to{background-position:100% 0}}
+
+/* forms */
+input,select,textarea{transition:border-color .25s,box-shadow .25s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--orange);box-shadow:0 0 0 4px #ff6b1a33}
+.tabs button{transition:background .3s,color .3s}
+dialog[open]{animation:pop .45s var(--ease)}
+@keyframes pop{from{opacity:0;scale:.94;translate:0 16px}}
+dialog[open]::backdrop{animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+#toast{transition:opacity .25s,translate .35s var(--ease);translate:-50% -12px;transform:none;left:50%}
+#toast.on{translate:-50% 0}
+.faq details[open] p{animation:fadeUp .5s var(--ease)}
+.faq summary::after{transition:transform .4s var(--ease)}
+.faq details[open] summary::after{transform:rotate(180deg)}
+.mod>*{animation:fadeUp .6s var(--ease) both}
+.mod>*:nth-child(2){animation-delay:.08s}
+.mod>*:nth-child(3){animation-delay:.16s}
+.mods [role=tab]{transition:background .35s,color .35s,padding .35s var(--ease)}
+.mods [role=tab][aria-selected=true]{padding-left:34px}
+
+@media(max-width:640px){
+  .aurora i{filter:blur(50px)}
+  .marquee{padding:14px 0}
+  .scrollcue{display:none}
+}
+@media(hover:none){.co,.story{transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .rv,.rv-l,.rv-r,.rv-s,.climb.rv-grow li{opacity:1!important;translate:none!important;filter:none!important;scale:none!important}
+  .hero h1 .w>span{transform:none}
+  .hero .lead,.hero .row,.open h1,.open .lead,.open .row,.scrollcue{opacity:1;translate:none}
+  .hl{color:var(--orange);background:none}
+  .say .sw{color:inherit}
+  .marquee .track{flex-wrap:wrap;width:auto}
+  .sparks,.aurora{display:none}
+}

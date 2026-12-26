@@ -44,6 +44,8 @@ root.addEventListener('click',e=>{
   if(k==='page'){P.go(b.dataset.p);if(innerWidth<640)open(false)}
   if(k==='copy'){navigator.clipboard?.writeText(b.dataset.t).then(()=>P.toast('Copied'),()=>P.toast('Copy was blocked'))}
 });
+/* on phones the panel covers the page, so close it when a link or tool in the chat opens something */
+log.addEventListener('click',e=>{if(innerWidth<640&&e.target.closest('a[href^="/"],[data-cp]'))open(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]')){open(false);fab.focus()}});
 ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'});
 ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
@@ -103,7 +105,7 @@ ABOUT THE PROGRAM (only state facts from here or from your tools):
 - No one can guarantee a job: companies make the final choice. Never promise a job, salary or placement.
 - 17 career fields: ${P.FIELDS.join(', ')}.
 - Companies: send a talent request (role, number of people, city); the team sends a shortlist of trained, pre-screened candidates; the company decides. Universities: share the program with students; the team reports who joined and who was placed.
-- Fees, batch start dates, class timings, venue and payment details are NOT published. Do not invent them: offer to pass the question to the team.
+- ${facts()||'Fees, batch start dates, class timings and the venue are NOT published yet.'} Only state the facts given here. Do not invent anything else about fees, dates, timings, venue or payment: offer to pass the question to the team.
 - Today is ${new Date().toDateString()}.
 
 WHAT YOU DO (do the work fully, right here in the chat):
@@ -120,7 +122,7 @@ WHEN TO HAND OVER TO THE TEAM (use hand_to_team):
 - Fees, payment, discounts, scholarships, batch dates, timings, venue, admission decisions, certificates already issued.
 - Complaints, refunds, legal or personal problems, anything needing a human decision or promise.
 - When the visitor asks for a human, or when you cannot complete the task yourself.
-Before handing over, collect the visitor's name and phone/WhatsApp or email. After handing over, tell them plainly what happens next. Never claim the team has already replied or decided anything.
+Before handing over, collect the visitor's name, email and phone number. The team replies by email only; the institute does not use WhatsApp. After handing over, tell them plainly what happens next. Never claim the team has already replied or decided anything.
 
 STYLE:
 - Reply in the visitor's language: English, Urdu, or Roman Urdu, matching how they write.
@@ -153,7 +155,7 @@ const TOOLS=[
   {name:'open_page',description:'Show the visitor a page or section of the website.',
    inputSchema:{type:'object',properties:{page:{type:'string',enum:Object.keys(PAGE_NAMES)}},required:['page'],additionalProperties:false},
    execute:({page})=>{if(!PAGE_NAMES[page])throw new Error('Unknown page');P.go(page);return {opened:PAGE_NAMES[page]}}},
-  {name:'prepare_form',description:'Fill in one of the website forms for the visitor and prepare the message they send to the team. kind "join" = student application, "hire" = company talent request, "uni" = university partnership. Required: join needs name, phone, city, university, degree; hire needs company, name, phone, role, count, city; uni needs university, city, name, phone. If anything required is missing, ask the visitor first.',
+  {name:'prepare_form',description:'Fill in one of the website forms for the visitor and prepare the message they send to the team. kind "join" = student application, "hire" = company talent request, "uni" = university partnership. Required: join needs name, phone, email, city, university, degree; hire needs company, name, phone, email, role, count, city; uni needs university, city, name, phone, email. If anything required is missing, ask the visitor first.',
    inputSchema:{type:'object',properties:{kind:{type:'string',enum:['join','hire','uni']},
      name:{type:'string'},phone:{type:'string'},email:{type:'string'},city:{type:'string'},
      university:{type:'string'},degree:{type:'string'},stage:{type:'string',enum:['Student, before final year','Final-year student','Fresh graduate','Graduate, still looking for work','Working, want to switch fields']},
@@ -167,10 +169,10 @@ const TOOLS=[
      const r=P.fill(a.kind,map);
      if(r&&r.missing)return {status:'form opened but incomplete',missing_fields:r.missing};
      const c=P.contact;
-     return {status:'form filled and message prepared on the page',next_step:c.phone||c.email?'The visitor must press "Send on WhatsApp" or "Send by email" under the form to send it. It is not sent until they do.':'Team contact details are not published yet; the visitor can press "Copy text" to keep the message, or you can use hand_to_team.'};
+     return {status:'form filled and message prepared on the page',next_step:'The form was submitted. The page shows whether it reached the team. The team replies by email within two working days, and the visitor can follow it on My career.'};
    }},
-  {name:'hand_to_team',description:'Pass a request the assistant cannot finish (fees, dates, decisions, complaints, human requested, anything blocked) to the institute team. Collect name and phone or email first.',
-   inputSchema:{type:'object',properties:{who:{type:'string',enum:['student','company','university','other']},name:{type:'string'},contact:{type:'string',description:'Phone/WhatsApp or email'},topic:{type:'string',description:'Short title'},details:{type:'string',description:'Everything the team needs to act, in English, including what the assistant already did'}},required:['who','topic','details'],additionalProperties:false},
+  {name:'hand_to_team',description:'Pass a request the assistant cannot finish (fees, dates, decisions, complaints, human requested, anything blocked) to the institute team. Collect name, email and phone first.',
+   inputSchema:{type:'object',properties:{who:{type:'string',enum:['student','company','university','other']},name:{type:'string'},contact:{type:'string',description:'Email address (and phone number if given)'},topic:{type:'string',description:'Short title'},details:{type:'string',description:'Everything the team needs to act, in English, including what the assistant already did'}},required:['who','topic','details'],additionalProperties:false},
    execute:async a=>{
      const req={id:P.newId('r'),who:a.who,name:String(a.name||'').slice(0,120),contact:String(a.contact||'').slice(0,120),topic:String(a.topic).slice(0,160),details:String(a.details).slice(0,3000),status:'new',added:Date.now()};
      let saved=false;
@@ -189,11 +191,10 @@ const TOOLS=[
 
 function handoverCard(r,saved){
   const text=`Request from website assistant\n\nTopic: ${r.topic}\nFrom: ${r.name||'-'} (${r.who})\nContact: ${r.contact||'-'}\n\n${r.details}`;
-  const c=P.contact,n=P.waNum(c.phone),t=encodeURIComponent(text),b=[];
-  if(n)b.push(`<a class="btn sm" href="https://wa.me/${n}?text=${t}" target="_blank" rel="noopener">Send on WhatsApp</a>`);
-  if(c.email)b.push(`<a class="btn sm ghost" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Website request: '+r.topic)}&body=${t}">Send by email</a>`);
+  const c=P.contact,t=encodeURIComponent(text),b=[];
+  if(c.email)b.push(`<a class="btn sm"href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Website request: '+r.topic)}&body=${t}">Send by email</a>`);
   b.push(`<button class="sm ghost" data-ag="copy" data-t="${esc(text)}">Copy</button>`);
-  bubble('card',`<p class="ag-h">${saved?'✓ Passed to our team':'Message for our team'}</p><p>${esc(r.topic)}</p><p class="small">${saved?'It is in the team inbox. You can also message them directly:':'Press send so the team gets it:'}</p><div class="row">${b.join('')}</div>`);
+  bubble('card',`<p class="ag-h">${saved?'✓ Passed to our team':'Message for our team'}</p><p>${esc(r.topic)}</p><p class="small">${saved?'It is in the team inbox. You can also email them directly:':'Press send so the team gets it:'}</p><div class="row">${b.join('')}</div>`);
 }
 
 const TOOL_LABEL={search_jobs:'Searching jobs',search_companies:'Looking up companies',search_universities:'Searching universities',open_page:'Opening the page',prepare_form:'Filling in your form',hand_to_team:'Passing this to our team'};
@@ -204,16 +205,105 @@ let busy=false,ctrl=null;
 function setBusy(b){busy=b;sendBtn.textContent=b?'■':'➤';sendBtn.setAttribute('aria-label',b?'Stop':'Send');ta.disabled=false}
 function stop(){ctrl?.abort()}
 
+/* ---------- is the AI reachable? An empty request is refused before it reaches the model, so this costs nothing.
+   400 = the AI is set up; 503 = no key on the server; 404 or no answer = a static copy with no server. ---------- */
+let aiState=null;
+function online(){
+  if(!aiState)aiState=fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.status===400||r.status===429).catch(()=>false);
+  return aiState;
+}
+
+/* ---------- quick help: answers common questions and opens the right tools when the AI can't be reached ---------- */
+const HOOK={};
+const btn=(label,attrs,main)=>`<button class="${main?'btn sm':'sm ghost'}" ${attrs}>${esc(label)}</button>`;
+const pg=(label,p,main)=>btn(label,`data-ag="page" data-p="${p}"`,main);
+const form_=(label,tab,main)=>`<a class="${main?'btn sm':'btn sm ghost'}" href="/apply" data-tab="${tab}">${esc(label)}</a>`;
+const topics=()=>STARTERS.map(([l,q])=>btn(l,`data-ag="chip" data-q="${esc(q)}"`)).join('');
+function facts(){const c=P.contact||{},b=P.nextBatch&&P.nextBatch(),w=[c.address,c.city].filter(Boolean).join(', '),x=[];
+  if(c.fee)x.push('Program fee: '+c.fee+(c.feeNote?' ('+c.feeNote+')':'')+'.');
+  if(c.nextStart)x.push('Next batch starts: '+c.nextStart+'.');else if(b&&b.start)x.push('Next batch: '+(b.name||'')+' starts '+P.fmt(b.start)+(b.schedule?', '+b.schedule:'')+(b.city?', in '+b.city:'')+'.');
+  if(c.schedule)x.push('Classes: '+c.schedule+'.');if(c.mode)x.push('How: '+c.mode+'.');if(w)x.push('Address: '+w+'.');
+  return x.join(' ')}
+function teamLine(){const c=P.contact||{};return c.email?`\n\nYou can also email the team at ${c.email}.`:''}
+const FIELD_HINTS=[
+  [/comput|software|\bit\b|\bcs\b|data|\bai\b|cyber|program/i,['Computing & IT','Sciences & Research'],'junior developer, QA tester, IT support or data analyst'],
+  [/account|financ|acca|\bca\b|audit|bank|econom|commerce|b\.?com/i,['Accounting & Finance','Business & Marketing'],'accounts officer, audit trainee or junior financial analyst'],
+  [/bba|mba|business|market|manag|sales/i,['Business & Marketing','Supply chain & Operations','HR & Administration'],'management trainee, marketing associate or sales coordinator'],
+  [/\bhr\b|human res/i,['HR & Administration','Business & Marketing'],'HR assistant or recruitment coordinator'],
+  [/engineer|civil|mechan|electric|chemical|textile/i,['Engineering','Supply chain & Operations'],'trainee engineer, site engineer or quality inspector'],
+  [/nurs|mbbs|medic|health|physio|dpt|nutrition|\blab/i,['Medicine & Health'],'staff nurse, lab technologist or medical sales associate'],
+  [/pharm/i,['Pharmacy','Medicine & Health'],'hospital pharmacist, quality officer or medical representative'],
+  [/\blaw\b|llb/i,['Law','HR & Administration'],'legal associate or compliance assistant'],
+  [/educat|teach|b\.?ed|m\.?ed/i,['Education','Languages & Islamic Studies'],'teacher, teaching assistant or academic coordinator'],
+  [/media|mass com|journal|design|arts|film|fine art/i,['Media, Design & Arts','Business & Marketing'],'content writer, designer or social media associate'],
+  [/architect|planning/i,['Architecture & Planning','Engineering'],'junior architect or design assistant'],
+  [/agri|food|vet|dvm/i,['Agriculture, Food & Veterinary','Sciences & Research'],'farm officer, quality officer or veterinary assistant'],
+  [/psych|sociolog|social|anthro|politic|internation/i,['Social Sciences & Psychology','HR & Administration'],'HR associate, research assistant or NGO programme assistant'],
+  [/english|urdu|language|islamic|arabic|literature/i,['Languages & Islamic Studies','Education','Media, Design & Arts'],'content writer, teacher or translator'],
+  [/touris|hospitality|hotel/i,['Tourism & Hospitality'],'front office associate or guest relations officer'],
+  [/supply|logistic|operation/i,['Supply chain & Operations'],'supply chain trainee or operations coordinator'],
+  [/physics|chemistry|biology|math|statistic|science|biotech/i,['Sciences & Research','Computing & IT','Education'],'lab assistant, data analyst or research assistant']
+];
+const INTENTS=[
+  [/^\W*(hi|hello|hey|salam|salaam|assalam|assalamu?|aoa|asalam|asalamualaikum|assalamualaikum)\b.{0,25}$/i,()=>['Wa alaikum assalam! What would you like help with?',topics()]],
+  [/\b(thanks|thank you|thank u|shukriya|shukria|jazak)/i,()=>['You\'re welcome. Anything else I can help with?','']],
+  [/readiness|how ready|am i ready|score me|assess|check me/i,()=>HOOK.check?(HOOK.check(),['I\'ve opened the readiness check. Six quick questions, then you get a score out of 100, your strengths and gaps, and an 8-week plan on your dashboard.','']):null],
+  [/interview|mock/i,()=>['The interview room asks 6 questions for the job you choose, out loud if your browser allows it. You answer by typing or speaking, and every answer gets a score out of 10 with tips.\n\nQuick tips before you start:\n- Answer with a real example, then say what YOU did and how it ended\n- Aim for about one minute per answer\n- Add a number to your result when you can',btn('Start a practice interview','data-cp="room"',1)]],
+  [/\bcv\b|resume|résumé|cover letter|linkedin|bio ?data/i,()=>HOOK.cv?(HOOK.cv(),['I\'ve opened the CV builder. Fill in what you can and it lays out a clean CV you can download or copy. Our trainers polish it with you during weeks 5 and 6.','']):['Our trainers build your CV with you in weeks 5 and 6.',form_('Apply now','join',1)]],
+  [/\b(hire|hiring|recruit|candidates?|talent|employer|we are a company|our company|need staff|staff for)\b/i,()=>['For companies:\n1. Send a talent request: the role, how many people and the city.\n2. We prepare people for that kind of role and send you a shortlist of those who are ready.\n3. You interview them and make the final choice.\n\nThere is no cost to send a request.'+teamLine(),form_('Send a talent request','hire',1)+pg('For recruiters','companies')]],
+  [/partner|partnership|\bmou\b|collaborat|tie.?up|represent (a|our) universit|our students/i,()=>['For universities: share the program with your students and graduates, and we report back who joined, who finished and who was placed. Any university in Pakistan can partner with us.'+teamLine(),form_('Talk about a partnership','uni',1)+pg('For universities','universities')]],
+  [/\b(fee|fees|cost|price|charges?|kitni|kitna|paise|paisa|qeemat|scholarship|discount|installment|instalment|payment|pay)\b/i,()=>[(P.contact.fee?'The program fee is '+P.contact.fee+'.'+(P.contact.feeNote?' '+P.contact.feeNote+'.':'')+' For scholarships and payment options, send the form and the team will reply by email.':'The fee for the next batch isn\'t on the website yet. Send the form with your name and email, and the team will reply with the fee, any scholarships and the payment options.')+teamLine(),form_('Ask the team','join',1)]],
+  [/\b(i am|i'm|im|main) (a |an )?(student|graduate|fresh|final.year)|how (can|will) (this|the) program help/i,()=>['Here\'s how the program helps you get a job:\n- **Eight weeks** of practical training, in four two-week modules\n- A **mini project** in your own field to show employers\n- A **CV, cover letter and LinkedIn** built with our team\n- **Scored mock interviews** until you feel ready\n- **Introductions** to partner companies that are hiring\n\nAnyone can join, from any university and any discipline. No experience needed.',form_('Apply now','join',1)+btn('Check my readiness','data-cp="check"')+pg('See the eight weeks','curriculum')]],
+  [/guarantee|guaranteed|sure job|100 ?%|pakki/i,()=>['No one can honestly promise a job, because companies make the final choice. We prepare you, introduce you to partner companies that fit, support you through their interviews, and keep matching you after the eight weeks.','']],
+  [/\bjobs?\b|internship|vacanc|opening|naukri|nokri|position|job fit|fit for/i,()=>{
+    const open=(P.jobs||[]).filter(j=>!j.sample&&!P.closed(j));
+    if(open.length)return ['Open jobs and internships right now:\n'+open.slice(0,6).map(j=>`- **${j.title}**, ${j.company}${j.city?', '+j.city:''}${j.deadline?' (apply by '+P.fmt(j.deadline)+')':''}`).join('\n')+(open.length>6?`\n\nAnd ${open.length-6} more on the jobs page.`:''),pg('See all jobs','jobs',1)+btn('Practise an interview','data-cp="room"')];
+    return ['No openings are listed right now. Jobs and internships are added here as companies share them.\n\nThe best next step is to apply to the program and tell us the job you want. We match people with partner companies once they are ready.',form_('Apply now','join',1)+pg('Jobs page','jobs')];
+  }],
+  [/certific/i,()=>['Everyone who completes the eight weeks and the readiness check gets a certificate of completion.','']],
+  [/\b(start|batch|when|date|kab|timing|timings|schedule|class time|venue|location|address|campus|online|onsite|on-site|physical)\b/i,()=>[(facts()?facts()+' Apply with the form to get a seat; the team replies by email.':'Batch dates, class timings and the venue aren\'t on the website yet. Apply with the form, and the team will reply by email with the next start date and where classes happen.')+teamLine(),form_('Apply now','join',1)]],
+  [/who can|eligib|can i (join|apply)|any (degree|discipline|university)|experience|\bage\b|switch/i,()=>['Anyone can apply: students in any year, fresh graduates, graduates still looking for work, and people switching careers. Any university, any discipline, no work experience needed, and you can apply any time.',form_('Apply now','join',1)]],
+  [/universit|college|on your list/i,q=>uniReply(q,true)],
+  [/career|which field|what should i|suggest|advice|my degree|degree in|studied|study|bs |bsc|msc|bba|mba|b\.?com|mbbs|llb/i,q=>{
+    const h=FIELD_HINTS.find(([re])=>re.test(q));
+    if(!h)return ['Tell me what you studied (for example "BBA", "BS Computer Science" or "Nursing") and I\'ll suggest the career fields that fit. You can also take the readiness check to see where you stand.',btn('Check my readiness','data-cp="check"',1)];
+    return [`With that background, people often go into **${h[1].join('**, **')}**. Typical first roles: ${h[2]}.\n\nIn weeks 3 and 4 you do a mini project in your own field, so you have real work to show for these roles.`,btn('Check my readiness','data-cp="check"',1)+btn('Practise an interview','data-cp="room"')+form_('Apply now','join')];
+  }],
+  [/program|course|what (is|do you)|how long|duration|months?|weeks?|module|curriculum|syllabus|learn|teach|training|about you/i,()=>['The program runs for **two months**, in four two-week modules:\n'+P.MODS.map(m=>`- **${m.weeks}:** ${m.name}`).join('\n')+'\n\nThen we introduce you to partner companies and keep matching you until you are placed.',pg('See the eight weeks','curriculum',1)+form_('Apply now','join')]],
+  [/apply|join|register|admission|enrol|enroll|sign ?up|get started|how do i start/i,()=>['Applying takes two minutes: your name, phone, city, university and degree. The team then contacts you within two working days.',form_('Open the application','join',1)]],
+  [/human|real person|someone|talk to|call me|\bcall\b|phone|whatsapp|email|contact|complain|refund|problem/i,()=>['Leave your name, email, phone number and question in the form. The team replies by email within two working days.'+teamLine(),form_('Contact the team','join',1)]]
+];
+/* "Is NUST on your list?", "UET Lahore": find universities by name or city */
+function uniReply(q,always){
+  const stop=/^(is|my|the|of|on|in|a|an|your|list|university|universities|college|can|apply|from|students?|which|are|do|you|take|accept|and|for|what|about|there|this|that|with|any|does|have|has|i|me|we|our)$/i;
+  const w=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>2&&!stop.test(x));
+  const hit=w.length?(P.UNIS||[]).filter(u=>w.every(x=>[u.name,u.city].join(' ').toLowerCase().includes(x))).slice(0,6):[];
+  if(!hit.length&&!always)return null;
+  return [(hit.length?'Yes, on our list:\n'+hit.map(u=>`- **${u.name}**, ${u.city}`).join('\n')+'\n\n':'')+`Students and graduates of every university can apply, even if it isn't on our list of ${(P.UNIS||[]).length} universities.`,pg('Search universities','finduni',1)+form_('Apply now','join')];
+}
+let quickShown=false;
+function quick(q){
+  setTimeout(()=>{
+    if(!quickShown){quickShown=true;note('Quick-help mode: common questions and the right tools. Our team handles everything else.')}
+    let r=null;
+    for(const [re,fn] of INTENTS)if(re.test(q)){r=fn(q);if(r)break}
+    if(!r)r=uniReply(q,false);
+    if(/[\u0600-\u06FF]/.test(q)&&!r)r=['I can only read English and Roman Urdu in quick-help mode. Please type your question that way, or send it to the team in Urdu with the form.',form_('Contact the team','join',1)];
+    if(!r)r=['I\'m not sure I understood that. In quick-help mode I can explain the program, fees and dates, check your readiness, build your CV, run a mock interview, find jobs, or pass your question to the team.',topics()];
+    const [text,acts]=r,b=bubble('bot',fmt(text));
+    if(acts)b.insertAdjacentHTML('beforeend',`<div class="row ag-acts">${acts}</div>`);
+    log.scrollTop=log.scrollHeight;
+    chat.push({role:'assistant',content:text});save();
+  },350);
+}
+
 async function send(q){
   if(busy)return;
   chips.hidden=true;
   bubble('me',`<p>${esc(q)}</p>`);
   chat.push({role:'user',content:q});save();
   const s=await getSample();
-  if(!s){
-    bubble('bot',fmt("I can't reply on this copy of the site. Open it on claude.ai while signed in, or use the form to reach our team."),'err').insertAdjacentHTML('beforeend','<div class="row"><button class="btn sm" data-ag="page" data-p="contact">Open the contact form</button></div>');
-    chat.pop();save();return;
-  }
+  if(!s||!(await online()))return quick(q);
   setBusy(true);ctrl=new AbortController();
   const out=bubble('bot','<p class="ag-typing"><i></i><i></i><i></i></p>');
   const msgs=chat.slice(-20).map(m=>({...m}));
@@ -227,6 +317,7 @@ async function send(q){
     chat.push({role:'assistant',content:text});save();
   }catch(e){
     if(ctrl.signal.aborted||e?.name==='AbortError'){out.innerHTML=fmt((e?.text||'').trim()||'Stopped.');if(e?.text)chat.push({role:'assistant',content:e.text});else chat.pop()}
+    else if(e?.code!=='rate_limited'&&e?.code!=='not_granted'){out.remove();aiState=Promise.resolve(false);setBusy(false);ctrl=null;return quick(q)}
     else{
       const m=e?.code==='rate_limited'?'Too many questions at once. Please wait a minute and try again.'
         :e?.code==='not_granted'?'The assistant needs your permission to answer. Please allow it when asked, or use the contact form.'
@@ -279,7 +370,7 @@ document.addEventListener('click',async e=>{
 document.getElementById('dlg').addEventListener('close',e=>delete e.target.dataset.inbox);
 
 /* hooks for copilot.js */
-window.AGENT={open,send:q=>{open(true);send(q)},addTools:a=>EXTRA.push(...a),sample:getSample,note,bubble,fmt,isBusy:()=>busy};
+window.AGENT={open,send:q=>{open(true);send(q)},addTools:a=>EXTRA.push(...a),sample:getSample,note,bubble,fmt,isBusy:()=>busy,online,hooks:HOOK};
 
 /* gentle nudge after a while on the page */
 setTimeout(()=>{if(panel.hidden&&!chat.length)root.classList.add('nudge')},9000);

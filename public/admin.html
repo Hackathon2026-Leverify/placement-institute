@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Placement Institute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div id="demoBar" class="demo" hidden><b>Demo preview.</b> Everything you do here is saved only in this browser. On the live server, only team Google accounts can sign in and data is shared by the whole team. <button class="sm ghost" id="demoFill">Add sample records</button><button class="sm ghost" id="demoReset">Reset demo</button></div>
+
+<section id="gate" class="gate" hidden>
+  <div class="gate-card">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M17 4h3v3"/></svg></span>
+    <h1>Team sign-in</h1>
+    <p>The admin dashboard is for the Placement Institute team: applications, companies, universities, batches, jobs and website settings.</p>
+    <div id="gsi"></div><p id="gerr" class="err" role="alert"></p>
+    <p class="small"><a href="/">Back to the website</a></p>
+  </div>
+</section>
+
+<div id="shell" class="shell" hidden>
+  <aside class="side" id="side">
+    <a class="brand" href="#overview"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M17 4h3v3"/></svg></span><span>Placement Institute<small>Admin</small></span></a>
+    <nav id="nav" aria-label="Admin sections"></nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">View website ↗</a>
+      <a href="/ops.html" id="opsLink">Ops Bot ↗</a>
+      <span id="who" class="small"></span>
+      <button class="sm ghost" id="out">Sign out</button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="bar">
+      <button class="ghost sm menu" id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+      <div><p class="eyebrow" id="crumb"></p><h1 id="title" tabindex="-1">Overview</h1></div>
+      <div class="bar-a" id="barActions"></div>
+    </header>
+    <main id="view" aria-live="polite"></main>
+  </div>
+</div>
+
+<aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="dTitle"><div class="d-in" id="dBody"></div></aside>
+<div id="scrim" class="scrim" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>

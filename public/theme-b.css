@@ -1,0 +1,64 @@
+/* Version B: the current dark charcoal and orange look, with its motion.
+   Same layout and fixes as Version A: content shows straight away and buttons do not move. */
+:root{
+  --bg:#17181a;--alt:#1f2124;--ink:#fff;--mut:#b9bdc5;--line:#34373d;--card:#222428;--field:#111214;--link:#ff6b1a;
+  --dk:#111214;--dk-card:#1d1f22;color-scheme:dark
+}
+.r3{background:#2a2c31;color:#fff}
+.r3 .tl{color:var(--orange)}
+.r3:hover{background:#33363c}
+.fields button{border-color:var(--char)}
+.photo{background-color:#2a2c31;color:#ffb184;background-image:repeating-linear-gradient(135deg,#ffffff0d 0 2px,transparent 2px 14px)}
+.wtabs button[aria-selected=true]{background:var(--orange);border-color:var(--orange);color:var(--char)}
+
+/* scroll progress and glass menu */
+.progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:50;background:linear-gradient(90deg,#ff6b1a,#ffb37a);transform-origin:0 50%;transform:scaleX(var(--p,0));pointer-events:none}
+nav{transition:background-color .35s}
+nav.glass{background:rgba(17,18,20,.78);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+
+/* hero: drifting aurora and rising sparks behind the content */
+.hero{isolation:isolate}
+.hero>.wrap{position:relative;z-index:2}
+.aurora{position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;translate:calc(var(--mx,0)*-18px) calc(var(--my,0)*-12px);transition:translate .6s cubic-bezier(.2,.7,.2,1)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.32}
+.aurora i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:-18vw;background:#ff6b1a;animation:drift1 16s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:34vw;height:34vw;left:22vw;top:30%;background:#c2185b;opacity:.18;animation:drift2 20s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:28vw;height:28vw;right:-6vw;top:-6vw;background:#ffb37a;opacity:.18;animation:drift3 14s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(14vw,10vw) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-10vw,-8vw) scale(.85)}}
+@keyframes drift3{to{transform:translate(-8vw,12vw) scale(1.2)}}
+.sparks{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.sparks b{position:absolute;bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#ffb37a;box-shadow:0 0 12px #ff6b1a;opacity:0;animation:spark var(--t) linear var(--d) infinite}
+@keyframes spark{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--x),-92vh);opacity:0}}
+.hero h1 em{background:linear-gradient(100deg,#ff6b1a 10%,#ffd2b0 45%,#ff6b1a 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:-220% 0}}
+
+/* staircase: steps rise into place, edges glow, the door's light breathes */
+.hero .stairs .st{animation:stepIn .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n)*90ms)}
+@keyframes stepIn{from{transform:translateY(60px);opacity:0}}
+.hero .stairs .st line{animation:edge 4s ease-in-out infinite;animation-delay:calc(var(--n)*.5s)}
+@keyframes edge{50%{stroke:#ffb37a;stroke-opacity:1}}
+.stairs .halo{transform-box:fill-box;transform-origin:center;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.15);opacity:.6}}
+.float{animation:bob 5s ease-in-out infinite}
+.f2{animation-delay:-2.5s}
+@keyframes bob{50%{translate:0 -8px}}
+
+/* the statement lights up word by word as you scroll */
+.say .sw{color:#ffffff66;transition:color .35s}
+.say .sw.lit{color:#fff}
+.say .sw.lit.o{color:var(--orange)}
+
+/* spotlight follows the pointer on cards */
+.spot{position:relative;overflow:hidden}
+.spot::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(380px circle at var(--x,50%) var(--y,50%),#ff6b1a2e,transparent 45%);z-index:0}
+.r1.spot::before,.or .spot::before{background:radial-gradient(380px circle at var(--x,50%) var(--y,50%),#ffffff59,transparent 45%)}
+.spot:hover::before{opacity:1}
+.spot>*{position:relative;z-index:1}
+
+/* orange bands get a slow moving sheen */
+section.or,.ticker{background:linear-gradient(115deg,#ff6b1a 0%,#ff7f36 40%,#ff6b1a 60%,#ff5a0a 100%);background-size:250% 100%;animation:band 14s ease-in-out infinite alternate}
+@keyframes band{to{background-position:100% 0}}
+
+@media(max-width:640px){.aurora i{filter:blur(50px)}}
+@media(prefers-reduced-motion:reduce){.sparks,.aurora{display:none}.hero h1 em{color:var(--orange);background:none}.say .sw{color:inherit}}

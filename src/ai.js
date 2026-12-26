@@ -5,6 +5,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { config } from './config.js';
 
 const client = config.anthropicKey ? new Anthropic({ apiKey: config.anthropicKey }) : null;
+export { client as claude, Anthropic };
 
 const GUARD = 'You are the AI assistant built into the Placement Institute careers website (Pakistan). '
   + 'Only help with careers, jobs, CVs, interviews, education, hiring and this program. '

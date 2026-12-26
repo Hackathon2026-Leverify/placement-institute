@@ -1,0 +1,97 @@
+/* Version C, "night climb": a deep night sky that turns to morning as you go down the page.
+   Light text on indigo, orange for action, a field of light in the headers (night-climb.js).
+   Same layout and fixes as Versions A and B. */
+:root{
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Instrument Sans",system-ui,sans-serif;
+  --sky:#0b0e3f;--night2:#111752;--night3:#141b5f;--night4:#17206c;--night5:#1d2983;--night6:#24379a;--dawn:#ffd9c4;--morning:#f5f8ff;
+  --bg:#0f1347;--alt:#141b5f;--ink:#f3f5ff;--mut:#bcc3f0;--line:rgba(243,245,255,.2);--card:rgba(255,255,255,.06);--field:rgba(255,255,255,.08);
+  --link:#ff8a4c;--char:#12133a;--dark:#12133a;--dk:#0b0e3f;--dk-card:rgba(255,255,255,.06);--mint:#5cf2c2;
+  color-scheme:dark
+}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em}
+.say,.figs b,.route h2,.wcard h3,.path7 b,.modbar b,.ctabs button b{font-weight:700}
+
+/* menu: the night sky, never a different grey */
+nav{background:var(--sky);border-bottom-color:rgba(243,245,255,.12)}
+.links a{color:#c9cef5}
+.links{background:transparent}
+@media(max-width:1060px){.links{background:var(--sky)}}
+#menu:hover{color:var(--char)}
+
+/* bands */
+.dk{--bg:var(--sky);--ink:#f3f5ff;--mut:#bcc3f0;--line:rgba(243,245,255,.2);--card:rgba(255,255,255,.06);--field:rgba(255,255,255,.08);--link:#ff8a4c;background:var(--sky)}
+.alt{background:var(--alt)}
+.or,.cta.alt{--ink:#12133a;--mut:#42466f;--line:rgba(18,19,58,.22);--link:#a33f00;--card:rgba(255,255,255,.6);--field:rgba(255,255,255,.72);background:var(--dawn);color:#12133a;color-scheme:light}
+.ghost{border-color:var(--line);border-width:1px;background:var(--field)}
+.ghost:hover{background:var(--ink);color:var(--sky);border-color:var(--ink)}
+.or .ghost:hover{color:#fff}
+.ink{background:var(--char);border-color:var(--char)}
+.ink:hover{background:#262a6b;border-color:#262a6b}
+input,select,textarea{border-color:var(--line)}
+select option{background:#141b5f;color:#f3f5ff}
+.or select option{background:#fff;color:#12133a}
+
+/* home: night to morning, one step lighter per section */
+.page[data-page=home]>section:nth-of-type(1){background:var(--sky)}
+.page[data-page=home]>section:nth-of-type(2){background:var(--night2)}
+.page[data-page=home]>section:nth-of-type(3){background:var(--night3)}
+.page[data-page=home]>section:nth-of-type(4){background:var(--night4)}
+.page[data-page=home]>section:nth-of-type(5){background:var(--night5)}
+.page[data-page=home]>section:nth-of-type(6){background:var(--night6)}
+.page[data-page=home]>section:nth-of-type(7){background:var(--dawn)}
+/* inner pages: night header, deep blue content, dawn call to action */
+.page:not([data-page=home])>section:not(.alt):not(.or):not(.dk){background:var(--night2)}
+
+/* hero and page headers hold the field of light */
+.hero,.ph{position:relative}
+.nc-on [data-stairs]{position:relative}
+.nc-on [data-stairs]>svg{visibility:hidden}
+.nc-sky{position:absolute;left:-14%;top:-14%;width:128%;height:128%;pointer-events:none}
+.nc-pause{position:absolute;right:max(4vw,20px);bottom:14px;z-index:3;min-height:36px;padding:4px 12px;font-size:13.5px;font-weight:600}
+.hero .nc-pause{top:14px;bottom:auto}
+.ph .nc-pause{bottom:12px}
+@media(max-width:900px){.ph .nc-pause{display:none}}
+.float{background:rgba(11,14,63,.72);color:#f3f5ff;border:1px solid rgba(243,245,255,.2);box-shadow:0 18px 40px -16px #0008;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.float span{color:#bcc3f0}
+.hero .lead,.ph .lead{color:#d6dafa}
+.modbar,.modbar button{border-color:rgba(243,245,255,.16)}
+.modbar small{color:#ffb184}
+
+/* cards: glass on the night sky */
+.r2{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.r2:hover{background:rgba(255,255,255,.12)}
+.r3{background:var(--dawn)}
+.photo{background-color:#1d2983;color:#ffd9c4;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}
+.ctabs button{border-color:var(--line)}
+.ctabs button span{color:#bcc3f0}
+.cframe{background:linear-gradient(135deg,#ff6b1a,#ff9a5c)}
+.ccard{background:#f5f8ff;color:#12133a}
+.wtabs button[aria-selected=true]{background:var(--ink);color:var(--sky);border-color:var(--ink)}
+.path7 li:nth-child(7){--c:#f3f5ff!important}
+.figs span,.facts span{color:var(--mut)}
+.regions button[aria-pressed=true],.tabs button[aria-selected=true]{color:#12133a}
+.fields button{border-color:#12133a;color:#12133a}
+.fields button:hover{background:#12133a;color:#fff}
+
+/* my career */
+main section.me-sec{background:var(--night3)}
+.cp-card,.cp-tile{background:rgba(255,255,255,.06)!important;border-color:rgba(243,245,255,.16)!important}
+.cp-tile:hover{background:rgba(255,255,255,.1)!important}
+
+/* footer: morning */
+.foot{--ink:#12133a;--mut:#42466f;--line:rgba(18,19,58,.18);--link:#a33f00;background:var(--morning);color:#12133a;color-scheme:light}
+.foot .logo{color:#12133a}
+.fcols li a,.fcols .cline{color:#42466f}
+.fcols li a:hover{color:#12133a}
+.foot-admin{border-top-color:var(--line)}
+
+/* assistant and small things */
+.ag-fab{background:var(--sky)!important;border-color:rgba(243,245,255,.25)!important}
+.ag-fab:hover{background:#1d2983!important}
+.ag-panel{background:#0f1347!important;border-color:rgba(243,245,255,.16)!important}
+.ag-msg.bot{background:rgba(255,255,255,.08)!important}
+.ag-in,.ag-foot{background:#0b0e3f!important}
+.ag-in textarea,.ag-chips button{background:rgba(255,255,255,.08)!important}
+#toast{background:#f5f8ff;color:#12133a}
+dialog{background:#141b5f}
+.ph-x{background:rgba(255,107,26,.18)}

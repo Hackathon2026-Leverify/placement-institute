@@ -8,3 +8,6 @@ Thumbs.db
 # never commit Google service account keys
 *-key.json
 service-account*.json
+
+.netlify/
+dist/

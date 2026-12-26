@@ -8,7 +8,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const clamp=n=>Math.max(0,Math.min(100,Math.round(+n||0)));
 
 /* ---------- memory: private to each person ---------- */
-const blank=()=>({about:{},scores:{},summary:'',strengths:[],gaps:[],plan:[],fits:{},docs:[],interviews:[],updated:0});
+const blank=()=>({about:{},scores:{},summary:'',strengths:[],gaps:[],plan:[],fits:{},docs:[],interviews:[],saved:[],updated:0});
 let me=blank(),ref=null,saveT=0;
 try{const l=JSON.parse(localStorage.getItem('pi-profile')||'null');if(l)me={...blank(),...l}}catch(e){}
 function save(){
@@ -80,10 +80,70 @@ function radar(){
   if(readiness()!=null)s+=`<polygon class="val" points="${DIMS.map(([k],i)=>pt(i,(me.scores[k]||0)/100).join(',')).join(' ')}"/>`;
   return s+'</svg>';
 }
+/* applications sent with the website forms, and their status set by the team */
+let apps=null;
+const vidOf=()=>{try{return localStorage.getItem('pi-visitor')||''}catch(e){return ''}};
+async function loadApps(){
+  try{const r=await fetch('/api/me/applications',{headers:{'X-Visitor-Id':vidOf()}});apps=r.ok?await r.json():null}catch(e){apps=null}
+  draw();
+}
+addEventListener('pi:page',e=>{if(e.detail==='me')loadApps()});
+loadApps();
+function appsCard(){
+  if(apps===null)return `<div class="cp-card"><div class="cp-h"><h3>My applications</h3></div><p class="small">Applications you send with the form on the Apply page show here, with their status.</p><a class="btn sm" href="/apply" data-tab="join">Apply now</a></div>`;
+  if(!apps.length)return `<div class="cp-card"><div class="cp-h"><h3>My applications</h3></div><p class="small">You haven't applied yet. Apply in two minutes, and follow every step of your application here.</p><a class="btn sm" href="/apply" data-tab="join">Apply now</a></div>`;
+  return `<div class="cp-card"><div class="cp-h"><h3>My applications</h3><a class="small" href="/apply" data-tab="join">New</a></div>${apps.map(x=>{
+    const i=x.steps.findIndex(s=>s[0]===x.status),closed=x.status==='closed';
+    return `<div class="cp-app"><div class="cp-h"><b>${esc(x.title)}${x.about?' · '+esc(x.about):''}</b><span class="cp-st ${closed?'off':''}">${esc(x.statusLabel)}</span></div>
+      ${closed?'<p class="small">This application is closed. You are welcome to apply again at any time.</p>':`<ol class="cp-steps">${x.steps.map((s,k)=>`<li class="${k<i?'done':k===i?'cur':''}">${esc(s[1])}</li>`).join('')}</ol>`}
+      ${x.batch?`<p class="small"><b>${esc(x.batch.name)}</b>${x.batch.start?' · starts '+esc(P.fmt(x.batch.start)):''}${x.batch.schedule?' · '+esc(x.batch.schedule):''}${x.batch.city?' · '+esc(x.batch.city):''}</p>`:''}
+      <p class="small">Sent ${new Date(x.added).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${x.updated>x.added+6e4?' · updated '+new Date(x.updated).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''}. The team replies by email.</p></div>`}).join('')}</div>`;
+}
+function nextSteps(){
+  const a=me.about,steps=[
+    [!!(a.name&&a.degree&&(a.target_role||a.field)),'Fill in your profile','profile'],
+    [readiness()!=null,'Take the readiness check','check'],
+    [me.docs.some(d=>d.kind==='cv'),'Make your CV','cv'],
+    [me.interviews.length>0,'Practise one interview','room'],
+    [!!(apps&&apps.some(x=>x.kind==='join')),'Apply to the program','apply'],
+    [!!document.querySelector('.xk-pool .xk-badge'),'Join the talent pool','pool']];
+  const n=steps.filter(s=>s[0]).length;
+  return `<div class="cp-card"><div class="cp-h"><h3>Next steps</h3><span class="small">${n} of ${steps.length} done</span></div><div class="cp-bar"><i style="width:${n/steps.length*100}%"></i></div>
+    <ul class="cp-next">${steps.map(([ok,t,k])=>`<li class="${ok?'done':''}">${ok?'<span aria-hidden="true">✓</span>':'<span aria-hidden="true">○</span>'}<span>${esc(t)}</span>${ok?'':k==='apply'?'<a class="linkish" href="/apply" data-tab="join">Start</a>':`<button class="linkish" data-cp="${k==='pool'?'gopool':k}">Start</button>`}</li>`).join('')}</ul></div>`;
+}
+const PROF=[['name','Full name'],['degree','Degree','e.g. BS Accounting & Finance'],['university','University'],['city','City'],['stage','Where you are now'],['field','Career field'],['target_role','Job you want','e.g. Junior accountant'],['skills','Skills and tools','e.g. Excel, QuickBooks, English and Urdu'],['languages','Languages','e.g. English, Urdu'],['experience','Internships or experience'],['goals','Goals']];
+function profileCard(){
+  const a=me.about,has=PROF.filter(([k])=>a[k]);
+  return `<div class="cp-card"><div class="cp-h"><h3>My profile</h3><button class="sm ghost" data-cp="profile">${has.length?'Edit':'Fill in'}</button></div>
+    ${has.length?`<dl class="cp-prof-dl">${has.slice(0,8).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(a[k])}</dd>`).join('')}</dl>`:'<p class="small">Tell us about yourself once. Your CV, job matches, interview practice and the assistant all use it.</p>'}</div>`;
+}
+function profileForm(){
+  const a=me.about,stages=['','Student, before final year','Final-year student','Fresh graduate','Graduate, still looking for work','Working, want to switch fields'];
+  const f=([k,l,ph])=>k==='stage'?`<label>${l}<select name="stage">${stages.map(s=>`<option ${s===(a.stage||'')?'selected':''}>${esc(s)}</option>`).join('')}</select></label>`
+    :k==='field'?`<label>${l}<select name="field"><option value="">Choose…</option>${P.FIELDS.map(x=>`<option ${x===a.field?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`
+    :k==='university'?`<label>${l}<input name="university" list="unilist" value="${esc(a.university||'')}"></label>`
+    :['experience','goals'].includes(k)?`<label class="xk-full">${l}<textarea name="${k}" rows="2">${esc(a[k]||'')}</textarea></label>`
+    :`<label${k==='skills'?' class="xk-full"':''}>${l}<input name="${k}" value="${esc(a[k]||'')}" placeholder="${esc(ph||'')}"></label>`;
+  overlay('roomv',`<div class="cp-room"><header><div><p class="eyebrow">My profile</p><h2>About you</h2></div><div class="row"><button class="sm ghost" data-cp="close" aria-label="Close">✕</button></div></header>
+   <div class="cp-stage one"><form class="cp-prof"><p class="small">Private to you. Fill in what you like; you can change it any time.</p><div class="g2">${PROF.map(f).join('')}</div><div class="row"><button class="btn">Save my profile</button></div></form></div></div>`);
+  setTimeout(()=>ov.querySelector('.cp-prof input')?.focus(),60);
+}
+/* simple matching when the AI is not checking fit: same field, or words of the job you want in the title */
+function suggested(){
+  const a=me.about,words=String(a.target_role||'').toLowerCase().match(/[a-z]{3,}/g)||[];
+  if(!a.field&&!words.length)return [];
+  return P.jobs.filter(j=>!P.closed(j)&&!me.fits[j.id]).map(j=>[j,(a.field&&j.field===a.field?2:0)+words.filter(w=>String(j.title).toLowerCase().includes(w)).length]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,4).map(x=>x[0]);
+}
+function savedCard(){
+  const list=(me.saved||[]).map(id=>P.jobs.find(j=>j.id===id)).filter(Boolean);
+  return `<div class="cp-card"><div class="cp-h"><h3>Saved jobs</h3><a class="small" href="/jobs">Browse jobs</a></div>
+    ${list.length?list.map(j=>`<div class="cp-fit"><div><b>${esc(j.title)}</b><span class="small"> · ${esc(j.company||'')}</span><p class="small">${P.closed(j)?'Closed':j.deadline?'Apply by '+esc(P.fmt(j.deadline)):'Open'}${j.city?' · '+esc(j.city):''}</p></div><button class="linkish" data-cp="unsave" data-id="${esc(j.id)}">Remove</button></div>`).join('')
+      :'<p class="small">Press "Save" on any job on the Jobs page to keep it here with its deadline.</p>'}</div>`;
+}
 function draw(){
   const box=$('#meApp');if(!box)return;
   const v=readiness(),a=me.about,done=me.plan.filter(p=>p.done).length;
-  const fits=Object.entries(me.fits).filter(([id])=>P.jobs.some(j=>j.id===id)).sort((x,y)=>y[1].fit-x[1].fit);
+  const fits=Object.entries(me.fits).filter(([id])=>P.jobs.some(j=>j.id===id)).sort((x,y)=>y[1].fit-x[1].fit),sug=suggested();
   const hi=a.name?`Welcome back, ${esc(String(a.name).split(' ')[0])}`:'Your career, in one place';
   box.innerHTML=`
   <div class="cp-top">
@@ -91,19 +151,26 @@ function draw(){
       <div class="row"><button class="btn sm" data-cp="check">${v==null?'Start readiness check':'Check again'}</button><button class="btn sm ghost" data-cp="room">Practise an interview</button></div></div></div>
     <div class="cp-card">${radar()}</div>
   </div>
+  <div class="cp-two">${appsCard()}${nextSteps()}</div>
   ${me.strengths.length||me.gaps.length?`<div class="cp-two"><div class="cp-card"><h3>Strengths</h3><ul>${me.strengths.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="small">Not checked yet</li>'}</ul></div><div class="cp-card"><h3>To work on</h3><ul>${me.gaps.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="small">Not checked yet</li>'}</ul></div></div>`:''}
   <div class="cp-card"><div class="cp-h"><h3>My 8-week plan</h3><span class="small">${me.plan.length?`${done} of ${me.plan.length} done`:''}</span></div>
     ${me.plan.length?`<div class="cp-bar"><i style="width:${me.plan.length?done/me.plan.length*100:0}%"></i></div><ol class="cp-plan">${me.plan.slice().sort((x,y)=>x.week-y.week).map(p=>`<li class="${p.done?'done':''}"><label><input type="checkbox" data-cp="tick" data-id="${esc(p.id)}" ${p.done?'checked':''}><span class="wk">Week ${p.week}</span><span>${esc(p.task)}</span></label></li>`).join('')}</ol>`
       :'<p class="small">Your plan appears here after the readiness check.</p>'}</div>
   <div class="cp-two">
     <div class="cp-card"><div class="cp-h"><h3>Jobs that fit me</h3><button class="sm ghost" data-cp="fitall">Check all jobs</button></div>
-      ${fits.length?fits.slice(0,5).map(([id,f])=>`<div class="cp-fit"><b class="pct" style="--f:${f.fit}">${f.fit}%</b><div><b>${esc(f.title)}</b><span class="small"> · ${esc(f.company)}</span><p class="small">${esc(f.why)}</p></div></div>`).join(''):'<p class="small">Ask the assistant to check your fit and your best matches show here, with what to prepare.</p>'}</div>
+      ${fits.length?fits.slice(0,5).map(([id,f])=>`<div class="cp-fit"><b class="pct" style="--f:${f.fit}">${f.fit}%</b><div><b>${esc(f.title)}</b><span class="small"> · ${esc(f.company)}</span><p class="small">${esc(f.why)}</p></div></div>`).join(''):''}
+      ${sug.length?`${fits.length?'<p class="small" style="margin-top:10px"><b>Also worth a look</b></p>':'<p class="small">Matched to your career field and the job you want:</p>'}${sug.map(j=>`<div class="cp-fit"><div><b>${esc(j.title)}</b><span class="small"> · ${esc(j.company||'')}</span><p class="small">${esc([j.city,j.deadline?'apply by '+P.fmt(j.deadline):''].filter(Boolean).join(' · '))}</p></div><button class="linkish" data-cp="savejob" data-id="${esc(j.id)}">${(me.saved||[]).includes(j.id)?'Saved':'Save'}</button></div>`).join('')}`
+        :fits.length?'':`<p class="small">${a.field||a.target_role?'No open jobs match your field yet. New jobs are added as companies share them.':'Add your career field and the job you want to your profile, and matching jobs show here.'}</p>`}</div>
+    ${savedCard()}
+  </div>
+  <div class="cp-two">
     <div class="cp-card"><div class="cp-h"><h3>My documents</h3><button class="sm ghost" data-cp="cv">Write my CV</button></div>
-      ${me.docs.length?me.docs.map(d=>`<button class="cp-doc" data-cp="doc" data-id="${esc(d.id)}"><span>${esc(KINDS[d.kind]||'Document')}</span><b>${esc(d.title)}</b></button>`).join(''):'<p class="small">CVs, cover letters and LinkedIn profiles the assistant writes for you are kept here.</p>'}</div>
+      ${me.docs.length?me.docs.map(d=>`<button class="cp-doc" data-cp="doc" data-id="${esc(d.id)}"><span>${esc(KINDS[d.kind]||'Document')}</span><b>${esc(d.title)}</b></button>`).join(''):'<p class="small">Your CV and other documents are kept here.</p>'}</div>
+    ${profileCard()}
   </div>
   <div class="cp-card"><div class="cp-h"><h3>Interview practice</h3><button class="sm ghost" data-cp="room">New interview</button></div>
     ${me.interviews.length?`<div class="cp-ivs">${me.interviews.slice(0,6).map(i=>`<div><b>${i.avg}/10</b><span>${esc(i.role)}</span><span class="small">${new Date(i.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></div>`).join('')}</div>`:'<p class="small">Practise out loud in the interview room. Every answer gets a score and a better version.</p>'}</div>
-  <p class="small cp-priv">Your dashboard is private to you. <button class="linkish" data-cp="reset">Clear my data</button></p>`;
+  <p class="small cp-priv">Your dashboard is private to you. <button class="linkish" data-cp="export">Download my data</button> · <button class="linkish" data-cp="reset">Clear my data</button></p>`;
   requestAnimationFrame(()=>box.querySelectorAll('.cp-ring .fg').forEach(c=>c.style.strokeDashoffset=c.style.getPropertyValue('--o')));
 }
 
@@ -114,6 +181,9 @@ function badges(){
     let k=side.querySelector('.cp-fitbtn');
     if(!k){k=document.createElement('button');k.className='sm ghost cp-fitbtn';k.dataset.cp='fit';k.dataset.id=id;side.insertBefore(k,b.nextSibling)}
     const t=f?`${f.fit}% fit · why?`:'Check my fit';if(k.textContent!==t)k.textContent=t;if(k.classList.contains('has')!==!!f)k.classList.toggle('has',!!f);
+    let sv=side.querySelector('.cp-save');
+    if(!sv){sv=document.createElement('button');sv.className='sm ghost cp-save';sv.dataset.cp='savejob';sv.dataset.id=id;side.appendChild(sv)}
+    const on=(me.saved||[]).includes(id),st=on?'Saved ✓':'Save';if(sv.textContent!==st){sv.textContent=st;sv.setAttribute('aria-pressed',on)}
   });
 }
 new MutationObserver(badges).observe($('main'),{childList:true,subtree:true});
@@ -138,7 +208,7 @@ function closeOv(){if(!ov)return;ov.hidden=true;document.body.classList.remove('
 function studio(id){
   const d=me.docs.find(x=>x.id===id);if(!d)return;
   overlay('studio',`<div class="cp-st"><header><div><p class="eyebrow">Document studio</p><h2>${esc(KINDS[d.kind]||'Document')}</h2></div>
-    <div class="row"><button class="sm" data-cp="dl" data-id="${esc(d.id)}">Download</button><button class="sm ghost" data-cp="copydoc" data-id="${esc(d.id)}">Copy text</button><button class="sm ghost" data-cp="improve" data-id="${esc(d.id)}">Improve with AI</button><button class="sm ghost" data-cp="close" data-focus aria-label="Close">✕</button></div></header>
+    <div class="row"><button class="sm" data-cp="dl" data-id="${esc(d.id)}">Download</button><button class="sm ghost" data-cp="copydoc" data-id="${esc(d.id)}">Copy text</button><button class="sm ghost" data-cp="improve" data-id="${esc(d.id)}">Edit or improve</button><button class="sm ghost" data-cp="close" data-focus aria-label="Close">✕</button></div></header>
     <div class="cp-desk">${paper(d)}</div></div>`);
 }
 const docCss='body{font:15px/1.55 Georgia,serif;color:#1d1e21;max-width:760px;margin:40px auto;padding:0 24px}h1{font:800 30px/1.1 Helvetica,Arial,sans-serif;margin:0 0 6px}.sub{color:#555;margin:0 0 18px}h2{font:700 13px Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#d9530a;border-bottom:2px solid #ff6b1a;padding-bottom:4px;margin:22px 0 8px}ul{padding-left:20px;margin:6px 0}p{margin:4px 0}';
@@ -159,8 +229,47 @@ async function say(t){
   if(!tts||!voiceOn){return}
   try{orb?.classList.add('talk');await tts.speak(String(t).slice(0,1900))}catch(e){}finally{orb?.classList.remove('talk')}
 }
+/* Practice without AI: a question bank by field and a checklist score, used when the AI can't be reached. */
+const QB={
+  common:['Tell me about yourself and why you applied for this role.','Why do you want to work in this field?','What is your biggest strength, and one thing you are working to improve?','Where do you see yourself in three years?'],
+  behaviour:['Tell me about a time you made a mistake. What did you do about it?','Describe a time you worked in a team that disagreed. How did you handle it?','Tell me about a time you had too much to do before a deadline. What did you do?'],
+  cs:{re:/comput|software|develop|program|web|\bit\b|data|\bai\b|cyber|\bqa\b|tester|network/i,q:['Walk me through a project you built. What was the hardest part?','How do you find and fix a bug you cannot reproduce?','How would you explain what an API is to someone who is not technical?','How do you keep your code easy for a team to read?']},
+  finance:{re:/account|financ|audit|bank|tax|acca|\bca\b|book|payroll|econom/i,q:['How would you reconcile a bank statement that does not match the ledger?','Which Excel functions do you use most, and for what?','Explain the difference between profit and cash flow.','Your manager asks you to post an entry you think is wrong. What do you do?']},
+  business:{re:/bba|mba|business|market|sales|manag|commerce|\bhr\b|human res|supply|retail|customer/i,q:['A customer says our product is too expensive. How do you respond?','You have Rs 50,000 for a small campaign. Where would you spend it, and why?','Which numbers would you track to know a business is doing well?','How would you handle a customer complaint that was our fault?']},
+  engineering:{re:/engineer|civil|mechan|electric|chemical|site|textile|construct|quality/i,q:['How would you check a drawing before work starts on site?','What would you do if you saw an unsafe practice on site?','Describe a technical problem where your first solution did not work.','How do you plan work so it finishes on time and on budget?']},
+  health:{re:/nurs|pharm|medic|health|physio|nutrition|mbbs|dpt|\blab|hospital|clinic/i,q:['How do you hand over a patient at the end of a shift?','A family member is upset and shouting at you. What do you do?','How do you keep records accurate when the ward is busy?','What would you do if you noticed a colleague made a medication error?']},
+  people:{re:/english|media|journal|content|writ|design|psych|social|teach|educat|language|law|llb|politic|arts?\b/i,q:['How would you explain a difficult idea to a beginner?','How do you plan a piece of writing or a lesson for a specific audience?','How do you react when someone criticises your work?','Tell me about something you wrote, made or presented that you are proud of.']},
+  other:['Which skills from your studies fit this role best?','Tell me about a problem you solved. What did you do first?','How would you learn the tools this job uses in your first month?']
+};
+function bankQuestions(role){
+  const k=['cs','finance','business','engineering','health','people'].find(f=>QB[f].re.test(role+' '+(me.about.field||'')+' '+(me.about.degree||'')));
+  const field=k?QB[k].q:QB.other,pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+  return [QB.common[0],...pick(QB.common.slice(1),1),...pick(field,3),...pick(QB.behaviour,1)];
+}
+function checkAnswer(q,ans){
+  const words=ans.trim().split(/\s+/).filter(Boolean).length,story=/time you|describe a|tell me about a|walk me through|what would you do|how do you|how would you/i.test(q);
+  const checks=[
+    ['detail',words>=40,'You gave enough detail.','Say more: aim for 40 to 120 words, about one minute out loud.'],
+    ['example',/\b(when|during|in my|at my|last (year|semester|month|week)|project|internship|job|once|for example|for instance)\b|\d/i.test(ans),'You used a real example.','Use one real example from your studies, a project, an internship or a job.'],
+    ['action',/\bI (also |then |first |personally )?(built|led|made|designed|organi[sz]ed|created|wrote|solved|fixed|asked|called|checked|planned|managed|decided|spoke|explained|started|helped|analy[sz]ed|tested|presented|took|found|set|ran|compared|listened|suggested|changed|prepared|shared|collected|taught|would|will|reviewed|learned|learnt|handled|worked|stayed|followed|reported|kept|used)\b/i.test(ans),'You said clearly what you did yourself.','Say what you did yourself: "I checked…", "I called…", "I would…", not only "we".'],
+    ['result',/\b(as a result|in the end|finally|result|which meant|so that|increased|reduced|saved|improved|passed|won|delivered|finished|accepted|agreed|learned|learnt|because)\b|\d+ ?%/i.test(ans),'You explained the result or the reason.','End with the result or the reason: what changed, what you learned, or why it matters for this job.']
+  ];
+  if(words<8)return {score:1,good:'You made a start.',improve:'That answer is very short. Answer in full sentences, as you would out loud.',better:guide(story)};
+  const met=checks.filter(c=>c[1]),miss=checks.filter(c=>!c[1]);
+  const score=Math.min(10,2+met.length*2+(words>=25&&!checks[0][1]?1:0));
+  return {score,good:met.length?met.map(c=>c[2]).slice(0,2).join(' '):'You answered the question directly.',improve:miss.length?miss.map(c=>c[3]).slice(0,2).join(' '):'Strong answer. Practise saying it out loud in under two minutes.',better:guide(story)};
+}
+const guide=story=>story
+  ?'Build it in four parts. Situation: where you were and what was happening (one sentence). Task: what needed to be done. Action: two or three things YOU did, using "I". Result: what happened, with a number if you can, and what you learned.'
+  :'Build it in three parts. Point: answer the question in one clear sentence. Example: one real example from your studies, project or work. Link: why that makes you right for this job.';
+async function askAI(prompt){
+  if(R.offline)throw 0;
+  const s=await AG.sample();if(!s)throw 0;
+  try{return await Promise.race([s.json(prompt,{modelTier:'default'}),new Promise((_,j)=>setTimeout(()=>j(0),25000))])}
+  catch(e){R.offline=true;throw e}
+}
 function room(init){
-  R={role:init?.role||'',questions:init?.questions||[],i:0,answers:[],busy:false,listening:false};
+  R={role:init?.role||'',questions:init?.questions||[],i:0,answers:[],busy:false,listening:false,offline:false};
   if(!R.questions.length)return roomStart();
   roomQ();
 }
@@ -177,13 +286,11 @@ function roomStart(){
 async function roomGen(role){
   R.role=role;
   overlay('roomv',shell(`<div class="cp-q"><p class="eyebrow">Preparing</p><h3>Writing questions for ${esc(role)}…</h3><p class="ag-typing"><i></i><i></i><i></i></p></div>`));
-  const s=await AG.sample();
-  if(!s){overlay('roomv',shell(`<div class="cp-q"><h3>The interviewer can't run on this copy of the site.</h3><p class="small">Open the site on claude.ai while signed in.</p></div>`));return}
   try{
-    const v=await s.json(`Write 6 interview questions for an entry-level "${role}" role in Pakistan: 2 common, 3 role-specific, 1 behavioural. The candidate: ${JSON.stringify(me.about).slice(0,600)}. Return JSON {"questions":["..."]} only.`,{modelTier:'default'});
+    const v=await askAI(`Write 6 interview questions for an entry-level "${role}" role in Pakistan: 2 common, 3 role-specific, 1 behavioural. The candidate: ${JSON.stringify(me.about).slice(0,600)}. Return JSON {"questions":["..."]} only.`);
     R.questions=(v?.questions||[]).slice(0,8).map(String);if(!R.questions.length)throw 0;
-    roomQ();
-  }catch(e){overlay('roomv',shell(`<div class="cp-q"><h3>Couldn't prepare the questions.</h3><button class="btn sm" data-cp="room">Try again</button></div>`))}
+  }catch(e){R.offline=true;R.questions=bankQuestions(role)}
+  roomQ();
 }
 function roomQ(){
   const q=R.questions[R.i],n=R.questions.length;
@@ -197,15 +304,14 @@ async function grade(ans){
   const q=R.questions[R.i],fb=ov.querySelector('.cp-fb'),form=ov.querySelector('.cp-ans');
   form.querySelectorAll('button,textarea').forEach(e=>e.disabled=true);
   fb.innerHTML='<p class="ag-typing"><i></i><i></i><i></i></p>';
-  const s=await AG.sample();
-  try{
-    const v=await s.json(`You are a fair, encouraging interviewer for an entry-level "${R.role}" role. Question: "${q}". Candidate's answer: "${ans.slice(0,2500)}". Reply in the language of the answer (English if unclear). Return JSON only: {"score":0-10 integer,"good":"one sentence","improve":"one or two sentences","better":"a stronger sample answer in 60-90 words"}.`,{modelTier:'default'});
-    const sc=Math.max(0,Math.min(10,Math.round(+v.score||0)));
-    R.answers.push({q,score:sc});
-    fb.innerHTML=`<div class="cp-grade"><b class="big" style="--f:${sc*10}">${sc}<small>/10</small></b><div><p><b>Good:</b> ${esc(v.good||'')}</p><p><b>Improve:</b> ${esc(v.improve||'')}</p><details><summary>See a stronger answer</summary><p>${esc(v.better||'')}</p></details></div></div><div class="row"><button class="btn" data-cp="next" data-focus>${R.i+1<R.questions.length?'Next question':'See my result'}</button></div>`;
-    fb.querySelector('[data-cp=next]').focus();
-    say(`${sc} out of 10. ${v.good||''} ${v.improve||''}`);
-  }catch(e){fb.innerHTML='<p class="small">Couldn\'t score that answer. Try again.</p>';form.querySelectorAll('button,textarea').forEach(e=>e.disabled=false)}
+  let v,ai=true;
+  try{v=await askAI(`You are a fair, encouraging interviewer for an entry-level "${R.role}" role. Question: "${q}". Candidate's answer: "${ans.slice(0,2500)}". Reply in the language of the answer (English if unclear). Return JSON only: {"score":0-10 integer,"good":"one sentence","improve":"one or two sentences","better":"a stronger sample answer in 60-90 words"}.`)}
+  catch(e){v=checkAnswer(q,ans);ai=false}
+  const sc=Math.max(0,Math.min(10,Math.round(+v.score||0)));
+  R.answers.push({q,score:sc});
+  fb.innerHTML=`<div class="cp-grade"><b class="big" style="--f:${sc*10}">${sc}<small>/10</small></b><div><p><b>Good:</b> ${esc(v.good||'')}</p><p><b>Improve:</b> ${esc(v.improve||'')}</p><details><summary>${ai?'See a stronger answer':'How to build a stronger answer'}</summary><p>${esc(v.better||'')}</p></details>${ai?'':'<p class="small">Practice score from a checklist: detail, a real example, what you did, and the result. Your trainer gives full feedback in class.</p>'}</div></div><div class="row"><button class="btn" data-cp="next" data-focus>${R.i+1<R.questions.length?'Next question':'See my result'}</button></div>`;
+  fb.querySelector('[data-cp=next]').focus();
+  say(`${sc} out of 10. ${v.good||''} ${v.improve||''}`);
 }
 function roomEnd(){
   stopTalk();
@@ -221,21 +327,111 @@ function roomEnd(){
   say(`Well done. Your average is ${avg} out of 10.`);
 }
 
+/* ---------- readiness check without AI: six questions, honest self-rating, then scores and a plan ---------- */
+const QZ=[
+  ['cv','Which is closest to your CV right now?',[['I don\'t have one yet',15],['I have an old or general one',40],['I have one, but it isn\'t written for the job I want',62],['I have a CV written for my target job',85]]],
+  ['interview','How do you feel about job interviews?',[['I\'ve never had one and feel nervous',20],['I\'ve practised a little',42],['I\'ve had a few and can answer the common questions',65],['I prepare examples with results and feel confident',85]]],
+  ['communication','How comfortable are you writing and speaking professionally in English?',[['Not comfortable yet',20],['I manage, but it takes effort',45],['Comfortable most of the time',70],['Very comfortable, including presentations',88]]],
+  ['field','Have you done practical work in your field?',[['Not yet, only coursework',20],['One university project',45],['Several projects or one internship',70],['Real work experience I can show',88]]],
+  ['workplace','How well do you know everyday office tools and habits: email, Excel, deadlines, meetings?',[['I\'m new to most of this',20],['I know the basics',45],['I use them regularly',70],['I use them confidently',88]]],
+  ['search','How is your job search going?',[['I haven\'t started',15],['I apply now and then, with no plan',40],['I have target companies and apply each week',68],['I have a plan, contacts and I follow up',85]]]
+];
+const GAP={cv:'A CV written for the job you want',interview:'Answering interview questions with real examples',communication:'Professional writing and speaking',field:'Practical work to show employers',workplace:'Everyday office tools and habits',search:'A planned job search'};
+const TASKS={cv:[[5,'Rewrite your CV for your target role with our team'],[6,'Write a cover letter for one real job']],
+  interview:[[7,'Do two scored mock interviews in the interview room'],[8,'Prepare three examples: a problem you solved, teamwork, a result']],
+  communication:[[1,'Write one professional email a day for a week'],[3,'Give a three-minute talk about your project to the group']],
+  field:[[3,'Start a mini project in your field'],[4,'Finish your project and write down the result in numbers']],
+  workplace:[[1,'Practise Excel basics: sort, filter, SUM and VLOOKUP'],[2,'Plan your week in a calendar and keep every deadline']],
+  search:[[1,'Pick three target companies and follow them on LinkedIn'],[6,'Apply to five matching roles and track them in a sheet']]};
+let QS=null;
+function quizShell(inner,step){
+  return `<div class="cp-room"><header><div><p class="eyebrow">Readiness check</p><h2>Where do you stand today?</h2></div><div class="row"><button class="sm ghost" data-cp="close" aria-label="Close">✕</button></div></header>
+   <div class="cp-stage one"><div class="cp-q">${step!=null?`<div class="cp-steps">${QZ.map((_,k)=>`<i class="${k<step?'done':k===step?'on':''}"></i>`).join('')}</div>`:''}${inner}</div></div></div>`;
+}
+function quiz(){
+  QS={i:-1,ans:{}};const a=me.about;
+  overlay('roomv',quizShell(`<p class="eyebrow">About you</p><h3>Six quick questions, about two minutes.</h3>
+   <form class="cp-quiz-me g2"><label>What did you study?<input name="degree" value="${esc(a.degree||'')}" placeholder="e.g. BBA, BS Computer Science, Nursing" data-focus></label>
+   <label>The job you want<input name="target_role" value="${esc(a.target_role||'')}" placeholder="e.g. Junior accountant"></label>
+   <label>Where you are now<select name="stage">${['Student, before final year','Final-year student','Fresh graduate','Graduate, still looking for work','Working, want to switch fields'].map(s=>`<option${a.stage===s?' selected':''}>${s}</option>`).join('')}</select></label>
+   <div class="row"><button class="btn">Start</button></div></form>`));
+}
+function quizQ(){
+  const [k,q,opts]=QZ[QS.i];
+  overlay('roomv',quizShell(`<p class="eyebrow">Question ${QS.i+1} of ${QZ.length}</p><h3>${esc(q)}</h3>
+   <div class="cp-opts">${opts.map(([t,v],n)=>`<button class="ghost" data-cp="qopt" data-v="${v}"${n===0?' data-focus':''}>${esc(t)}</button>`).join('')}</div>
+   ${QS.i?'<button class="linkish" data-cp="qback">Back</button>':''}`,QS.i));
+}
+function quizDone(){
+  for(const[k]of QZ)me.scores[k]=clamp(QS.ans[k]);
+  const sorted=QZ.map(([k])=>k).sort((x,y)=>me.scores[x]-me.scores[y]);
+  const weak=sorted.filter(k=>me.scores[k]<60).slice(0,3),strong=sorted.filter(k=>me.scores[k]>=65).reverse();
+  me.strengths=strong.slice(0,3).map(k=>DIMS.find(d=>d[0]===k)[1]);
+  me.gaps=(weak.length?weak:sorted.slice(0,2)).map(k=>GAP[k]);
+  const v=readiness(),role=me.about.target_role;
+  me.summary=`${v>=70?'You are close to ready':v>=45?'A good base with clear gaps':'An early start, and that is fine'}${role?' for a '+role+' role':''}. Focus first on: ${me.gaps.slice(0,2).join(' and ').toLowerCase()}.`;
+  const focus=new Set(weak.length?weak:sorted.slice(0,2));
+  me.plan=QZ.flatMap(([k])=>(focus.has(k)?TASKS[k]:TASKS[k].slice(0,1))).sort((a,b)=>a[0]-b[0]).map(([w,t])=>({id:uid('p'),week:w,task:t,done:false}));
+  me.checked=Date.now();save();
+  overlay('roomv',quizShell(`<p class="eyebrow">Your result</p><div class="cp-quiz-res">${ring(v)}<div><h3>${v} out of 100</h3><p>${esc(me.summary)}</p></div></div>
+   <div class="cp-two"><div class="cp-card"><h3>Strengths</h3><ul>${me.strengths.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="small">You\'ll build these in the program</li>'}</ul></div><div class="cp-card"><h3>To work on</h3><ul>${me.gaps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+   <p class="small">A self-check from your answers. Your trainer does a full assessment in week 1. Your ${me.plan.length}-task plan is on your dashboard.</p>
+   <div class="row"><button class="btn" data-cp="gome" data-focus>Open my dashboard</button><button class="ghost" data-cp="room">Practise an interview</button></div>`));
+  requestAnimationFrame(()=>ov.querySelectorAll('.cp-ring .fg').forEach(c=>c.style.strokeDashoffset=c.style.getPropertyValue('--o')));
+}
+
+/* ---------- CV builder without AI: a short form that lays out a clean CV in the document studio ---------- */
+function cvForm(){
+  const a=me.about,old=me.docs.find(d=>d.kind==='cv'),sec=h=>old?.sections.find(s=>s.heading===h)?.body||'';
+  const f=(n,l,v,ph,wide,rows)=>`<label${wide?' class="xk-full"':''}>${l}${rows?`<textarea name="${n}" rows="${rows}" placeholder="${esc(ph)}">${esc(v)}</textarea>`:`<input name="${n}" value="${esc(v)}" placeholder="${esc(ph)}">`}</label>`;
+  overlay('roomv',`<div class="cp-room"><header><div><p class="eyebrow">CV builder</p><h2>Your CV</h2></div><div class="row"><button class="sm ghost" data-cp="close" aria-label="Close">✕</button></div></header>
+   <div class="cp-stage one"><form class="cp-cvf"><p class="small">Fill in what you have. Empty parts are left out. Lines in the bigger boxes become bullet points.</p><div class="g2">
+   ${f('name','Full name',old?.title||a.name||'','e.g. Ayesha Khan')}
+   ${f('contact','Phone, email and city',old?.subtitle||'','03XX XXXXXXX · you@email.com · Lahore')}
+   ${f('role','The job you want',a.target_role||'','e.g. Junior accountant')}
+   ${f('degree','Degree, university and years',sec('Education')||[a.degree,a.university].filter(Boolean).join(', '),'BS Accounting & Finance, University of the Punjab, 2021–2025',1)}
+   ${f('profile','Profile (two lines about you, optional)',sec('Profile'),'Leave empty and we write one from your details',1,2)}
+   ${f('projects','Projects, one per line',sec('Projects').replace(/^- /gm,''),'Final-year project: … (what you did and the result)',1,3)}
+   ${f('experience','Experience and internships, one per line',sec('Experience').replace(/^- /gm,''),'Intern, ABC & Co, Jun–Aug 2024: reconciled 120 accounts…',1,3)}
+   ${f('skills','Skills, separated by commas',sec('Skills')||a.skills||'','Excel, QuickBooks, report writing',1)}
+   ${f('languages','Languages',sec('Languages')||a.languages||'','English, Urdu')}
+   </div><div class="row"><button class="btn">Make my CV</button></div></form></div></div>`);
+  setTimeout(()=>ov.querySelector('.cp-cvf input')?.focus(),60);
+}
+function cvMake(fm){
+  const v=k=>String(fm.elements[k]?.value||'').trim(),lines=k=>v(k).split('\n').map(s=>s.trim()).filter(Boolean).map(s=>'- '+s).join('\n');
+  const name=v('name')||'Your name',role=v('role');
+  if(role)me.about.target_role=role;if(v('name'))me.about.name=v('name');if(v('skills'))me.about.skills=v('skills');
+  const profile=v('profile')||[`${v('degree')?v('degree').split(',')[0]+' graduate':'Graduate'}${role?' looking for a '+role+' role':''}.`,v('skills')?`Skilled in ${v('skills').split(',').slice(0,4).map(s=>s.trim()).join(', ')}.`:'','Reliable, quick to learn and ready to contribute from day one.'].filter(Boolean).join(' ');
+  const sections=[['Profile',profile],['Education',v('degree')],['Projects',lines('projects')],['Experience',lines('experience')],['Skills',v('skills')],['Languages',v('languages')]].filter(s=>s[1]).map(([heading,body])=>({heading,body}));
+  const d={id:uid('d'),kind:'cv',title:name.slice(0,120),subtitle:v('contact').slice(0,200),sections,updated:Date.now()};
+  me.docs=me.docs.filter(x=>x.kind!=='cv');me.docs.unshift(d);me.docs=me.docs.slice(0,12);save();studio(d.id);
+}
+AG.hooks.check=quiz;AG.hooks.cv=cvForm;
+const viaAI=(ask,local)=>AG.online().then(on=>on?AG.send(ask):local());
+
 /* ---------- clicks ---------- */
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-cp]');if(!b)return;
   const k=b.dataset.cp,id=b.dataset.id;if(k==='tick')return;e.preventDefault();
-  if(k==='check')AG.send('Start my readiness check.');
+  if(k==='check')viaAI('Start my readiness check.',quiz);
+  if(k==='qopt'){QS.ans[QZ[QS.i][0]]=+b.dataset.v;QS.i++;if(QS.i<QZ.length)quizQ();else quizDone()}
+  if(k==='qback'){QS.i=Math.max(0,QS.i-1);quizQ()}
   if(k==='fitall')AG.send('Check my fit for all open jobs and tell me the best ones.');
-  if(k==='cv')AG.send(me.about.name?'Write my CV using what you know about me. Ask only for what is missing.':'Help me write my CV.');
+  if(k==='cv')viaAI(me.about.name?'Write my CV using what you know about me. Ask only for what is missing.':'Help me write my CV.',cvForm);
   if(k==='fit'){const j=P.jobs.find(x=>x.id===id),f=me.fits[id];
     if(f){AG.open(true);AG.bubble('card',`<p class="ag-h">${f.fit}% fit · ${esc(j?.title||f.title)}</p><p>${esc(f.why)}</p>${f.gaps.length?`<p><b>Gaps:</b> ${f.gaps.map(esc).join('; ')}</p>`:''}${f.prep.length?`<p><b>Prepare:</b> ${f.prep.map(esc).join('; ')}</p>`:''}`)}
     else if(j)AG.send(`Check my fit for the job "${j.title}" at ${j.company} (job id ${j.id}).`)}
   if(k==='doc')studio(id);
+  if(k==='profile')profileForm();
+  if(k==='savejob'||k==='unsave'){const s=new Set(me.saved||[]);if(k==='unsave'||s.has(id)){s.delete(id);P.toast('Removed from saved jobs')}else{s.add(id);P.toast('Saved. Find it on My career.')}me.saved=[...s];save();badges()}
+  if(k==='gopool'){const pl=$('#xkPool');if(pl){pl.scrollIntoView({behavior:'smooth',block:'start'});pl.querySelector('input')?.focus({preventScroll:true})}}
+  if(k==='export'){const data=JSON.stringify({exported:new Date().toISOString(),profile:me,applications:apps||[]},null,2);
+    const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));Object.assign(document.createElement('a'),{href:url,download:'my-career-data.json'}).click();setTimeout(()=>URL.revokeObjectURL(url),4000)}
   if(k==='close')closeOv();
   if(k==='gome'){closeOv();P.go('me')}
   if(k==='room'){room()}
-  if(k==='improve'){const d=me.docs.find(x=>x.id===id);closeOv();AG.send(`Improve my ${KINDS[d?.kind]||'document'} "${d?.title}". Ask me what to change, then save the new version with make_document.`)}
+  if(k==='improve'){const d=me.docs.find(x=>x.id===id);if(!(await AG.online())){if(d?.kind==='cv')cvForm();else P.toast('Editing needs the AI, which is not available here');return}closeOv();AG.send(`Improve my ${KINDS[d?.kind]||'document'} "${d?.title}". Ask me what to change, then save the new version with make_document.`)}
   if(k==='copydoc'){const d=me.docs.find(x=>x.id===id);try{await navigator.clipboard.writeText(plain(d));P.toast('Copied')}catch(err){P.toast('Copy was blocked')}}
   if(k==='dl'){const d=me.docs.find(x=>x.id===id);if(!d)return;
     const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(d.title)}</title><style>${docCss}</style></head><body>${paper(d).replace('class="cp-paper"','')}</body></html>`;
@@ -259,6 +455,9 @@ document.addEventListener('click',async e=>{
 function next(){stopTalk();R.i++;if(R.i<R.questions.length)roomQ();else roomEnd()}
 document.addEventListener('change',e=>{const b=e.target.closest('[data-cp="tick"]');if(b){const p=me.plan.find(x=>x.id===b.dataset.id);if(p){p.done=b.checked;save()}}});
 document.addEventListener('submit',e=>{
+  if(e.target.matches('.cp-quiz-me')){e.preventDefault();e.stopPropagation();const fm=e.target;for(const n of ['degree','target_role','stage']){const v=fm.elements[n].value.trim();if(v)me.about[n]=v.slice(0,200)}QS.i=0;quizQ()}
+  if(e.target.matches('.cp-cvf')){e.preventDefault();e.stopPropagation();cvMake(e.target)}
+  if(e.target.matches('.cp-prof')){e.preventDefault();e.stopPropagation();const fm=e.target;for(const [k] of PROF){const v=String(fm.elements[k]?.value||'').trim().slice(0,400);if(v)me.about[k]=v;else delete me.about[k]}save();closeOv();P.toast('Profile saved')}
   if(e.target.matches('.cp-setup')){e.preventDefault();e.stopPropagation();const r=e.target.role.value.trim();if(r){me.about.target_role=me.about.target_role||r;roomGen(r)}}
   if(e.target.matches('.cp-ans')){e.preventDefault();e.stopPropagation();const a=e.target.querySelector('textarea').value.trim();if(!a)return P.toast('Type or speak your answer first');stopTalk();grade(a)}
 },true);

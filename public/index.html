@@ -3,127 +3,263 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Career readiness program</title>
-<meta name="claude:search" content="A public website for a two-month career readiness and placement program in Pakistan, open to students, graduates and career switchers of any discipline. Pages cover the program and its four modules, hiring for recruiters, a searchable list of universities, partner companies, open jobs, success stories, and forms to apply, hire or partner. Bold charcoal and orange design with an illustrated staircase of eight weeks, like a career accelerator or bootcamp site.">
+<title>Placement Institute | Get job-ready in two months</title>
+<meta name="description" content="Eight weeks of practical career training for students, graduates and career switchers of any discipline in Pakistan, then introductions to companies that are hiring.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23ff6b1a'/%3E%3Cpath d='M7 31h8v-7h8v-7h8V9' fill='none' stroke='%2318191b' stroke-width='4.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800;900&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="motion.css">
-<link rel="stylesheet" href="agent.css">
-<link rel="stylesheet" href="copilot.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/agent.css">
+<link rel="stylesheet" href="/copilot.css">
+<link rel="stylesheet" href="/extras.css">
+<link rel="stylesheet" href="/theme-a.css">
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Main"><div class="wrap">
-  <a class="logo" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#ff6b1a"/><path d="M7 31h8v-7h8v-7h8V9" fill="none" stroke="#17181a" stroke-width="4.5"/></svg><span>Placement<br>Institute</span></a>
+  <a class="logo" href="/" aria-label="Placement Institute, home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#ff6b1a"/><path d="M7 31h8v-7h8v-7h8V9" fill="none" stroke="#18191b" stroke-width="4.5"/></svg><span>Placement<br>Institute</span></a>
   <button id="menu" class="ghost sm" aria-expanded="false" aria-controls="links">Menu</button>
   <div class="links" id="links">
-    <a href="#home" data-nav="home">Home</a><a href="#about" data-nav="about">About</a><a href="#students" data-nav="students">For students</a><a href="#companies" data-nav="companies">For recruiters</a><a href="#universities" data-nav="universities">Universities</a><a href="#jobs" data-nav="jobs">Jobs</a><a href="#stories" data-nav="stories">Stories</a><a href="#contact" data-nav="contact">Contact</a><a href="#me" data-nav="me" class="nav-me"><i aria-hidden="true"></i>My career</a>
+    <a href="/students" data-nav="students">Students</a><a href="/recruiters" data-nav="companies">Recruiters</a><a href="/universities" data-nav="universities">Universities</a><a href="/jobs" data-nav="jobs">Jobs</a><a href="/about" data-nav="about">About</a><a href="/my-career" data-nav="me">My career</a>
   </div>
-  <a class="btn sm apply" href="#apply" data-tab="join">Apply now</a>
+  <a class="btn sm apply" href="/apply" data-tab="join" data-nav="contact">Apply now</a>
 </div></nav>
 
-<main>
+<main id="main">
 
 <!-- HOME -->
 <div class="page" data-page="home">
-<section class="hero">
-  <div class="wrap">
-    <h1 tabindex="-1">Get job-ready in two months. Get hired where you want to work.</h1>
-    <p class="lead">Eight weeks of practical training for students, graduates and career switchers of any discipline. Then we introduce you to companies that are hiring.</p>
-    <div class="row"><a class="btn" href="#apply" data-tab="join">Apply now</a><a class="btn ghost" href="#companies">I'm hiring</a><a class="btn ghost" href="#" data-ask="">Ask our assistant</a></div>
+<section class="hero dk">
+  <div class="wrap hero-in">
+    <div class="hero-txt">
+      <h1 tabindex="-1">Get job-ready in two months. <em>Get hired where you want to work.</em></h1>
+      <p class="lead">Eight weeks of practical training for students, graduates and career switchers of any discipline. Then we introduce you to companies that are hiring.</p>
+      <div class="row"><a class="btn" href="/apply" data-tab="join">Apply now</a><a class="btn ghost" href="/recruiters">I'm hiring</a></div>
+    </div>
+    <div class="hero-art">
+      <div class="stairs" data-stairs="hero" role="img" aria-label="A lit staircase of eight steps, one for each week, climbing to an open door"></div>
+      <div class="float f1" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="#ffe8db" stroke-width="7"/><circle cx="24" cy="24" r="18" fill="none" stroke="#ff6b1a" stroke-width="7" stroke-dasharray="77 113" transform="rotate(-90 24 24)"/></svg><div><b>Readiness score</b><span>Example: 68 out of 100</span></div></div>
+      <div class="float f2" aria-hidden="true"><svg viewBox="0 0 48 48"><g stroke="#ff6b1a" stroke-width="3.4" stroke-linecap="round"><path d="M7 20v8M13 14v20M19 8v32M25 16v16M31 11v26M37 18v12M43 22v4"/></g></svg><div><b>Mock interview</b><span>Answer out loud, get feedback</span></div></div>
+    </div>
   </div>
-  <svg class="scene" id="scene" viewBox="0 0 1440 760" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="Graduates climbing eight steps, one for each week, towards a city skyline"></svg>
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="sparks" aria-hidden="true"></div>
-  <svg class="grain" aria-hidden="true"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#grainf)"/></svg>
-  <a class="scrollcue" href="#path" aria-label="Scroll to your path to a job"><span></span></a>
+  <div class="wrap"><div class="modbar" id="modbar" role="group" aria-label="The four modules. Choose one to light up its two weeks on the staircase"></div></div>
 </section>
 
-<div class="marquee" aria-hidden="true"><div class="track" id="mq"></div></div>
+<div class="ticker" aria-hidden="true"><div class="track" id="mq"></div></div>
 
-<section class="cp-show"><div class="wrap">
-  <div class="cp-show-grid">
-    <div>
-      <p class="eyebrow">New · AI career copilot</p>
-      <h2>An agent that does the work <em>with</em> you.</h2>
-      <p class="lead">Not a chatbot that points you to a form. It scores how job-ready you are, writes your CV, interviews you out loud, checks your fit for every job, and keeps your own 8-week plan. In English or Urdu, day and night. When something needs a person, it hands it to our team.</p>
-      <div class="row"><a class="btn" href="#" data-cp="check">Get my readiness score</a><a class="btn ghost" href="#me">Open my career dashboard</a></div>
-    </div>
-    <div class="cp-console" aria-label="Example of the copilot at work"><div class="bar"><i></i><i></i><i></i><span>copilot · example run</span></div><ol id="cpConsole"></ol></div>
-  </div>
-  <div class="cp-tiles">
-    <button class="cp-tile" data-cp="check"><b>01</b><h3>Readiness score</h3><p>Five questions, six skills scored, your gaps named.</p></button>
-    <button class="cp-tile" data-cp="room"><b>02</b><h3>Voice interview room</h3><p>The AI asks out loud. You answer. Every answer scored with a better version.</p></button>
-    <button class="cp-tile" data-cp="cv"><b>03</b><h3>CV studio</h3><p>A finished CV and cover letter for the job you want, ready to download.</p></button>
-    <button class="cp-tile" data-cp="fitall"><b>04</b><h3>Job fit scanner</h3><p>A fit score on every job, with exactly what to prepare.</p></button>
-    <a class="cp-tile" href="#me"><b>05</b><h3>Your own 8-week plan</h3><p>Tasks built around you, ticked off as you go.</p></a>
-    <button class="cp-tile" data-ask="We are a company. Build a complete hiring kit for a role we need. Ask me about the role first."><b>06</b><h3>Hiring kit for companies</h3><p>Job description, screening questions, scorecard and onboarding plan.</p></button>
-  </div>
-</div></section>
-
-<section class="panel"><div class="wrap">
+<section><div class="wrap">
   <p class="say">Universities teach the subject. Very few teach you how to actually land a job. This program closes that gap.</p>
+  <div class="figs">
+    <div><b>8</b><span>weeks, in four modules</span></div>
+    <div><b>17</b><span>career fields</span></div>
+    <div><b data-unis>160</b><span>universities on our list</span></div>
+    <div><b>0</b><span>experience needed to start</span></div>
+  </div>
 </div></section>
 
-<div class="doors">
-  <div class="door orange"><h2>For students</h2><p>You don't need a job history, the right contacts or a final-semester timetable. That's exactly where we start.</p>
-    <ul><li>Build a strong CV</li><li>Know what to expect in interviews</li><li>Learn how workplaces work</li><li>Meet companies that are hiring</li></ul>
-    <a class="btn ink" href="#students">See the program</a></div>
-  <div class="door white"><h2>For recruiters</h2><p>Tell us the role, how many people and the city. We send a short list of trained, pre-screened candidates.</p>
-    <ul><li>Only people who pass our readiness check</li><li>Matched to how your company works</li><li>Support during the first months</li></ul>
-    <a class="btn ink" href="#companies">See how hiring works</a></div>
+<section class="tight"><div class="wrap routes">
+  <a class="route r1" href="/students"><h2>I'm a student or graduate</h2><p>See the eight weeks, what you learn and who can join.</p><span class="tl">See the program</span></a>
+  <a class="route r2" href="/recruiters"><h2>I'm hiring</h2><p>Request trained candidates for a job or internship.</p><span class="tl">Hire through us</span></a>
+  <a class="route r3" href="/universities"><h2>I'm a university</h2><p>Bring the program to your students.</p><span class="tl">Partner with us</span></a>
+</div></section>
+
+<section class="alt"><div class="wrap prac">
+  <div class="photo" role="img" aria-label="Space for a photo of students in a training session"><span>Photo: students in a training session</span></div>
+  <div>
+    <h2>What you'll practise</h2>
+    <ul class="plist">
+      <li><h3>CV, cover letters and LinkedIn</h3><p>Built with you, for the job you want.</p></li>
+      <li><h3>Interview preparation</h3><p>Scored mock interviews with honest feedback.</p></li>
+      <li><h3>Skills for your field</h3><p>A practical track with a mini project.</p></li>
+    </ul>
+    <a class="tl" href="/students#learn">See all six areas</a>
+  </div>
+</div></section>
+
+<section class="dk coach"><div class="wrap">
+  <div class="coach-head"><h2>Your own career coach, day and night</h2><p class="lead">It finds your gaps, then works through them with you. In English or Urdu.</p></div>
+  <div class="coach-in">
+    <div>
+      <div class="ctabs" role="tablist" aria-label="What the coach does" id="ctabs"></div>
+      <button class="btn" data-cp="check">Check my readiness</button>
+    </div>
+    <div class="cframe"><div class="ccard" id="cpanel" role="tabpanel" tabindex="0"></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap" data-scam="home"></div></section>
+
+<section class="or cta"><div class="wrap"><div><h2>Ready to start your career?</h2><p>Apply at any time, from any university and any discipline.</p></div><a class="btn ink" href="/apply" data-tab="join">Apply now</a></div></section>
 </div>
+
+<!-- STUDENTS -->
+<div class="page" data-page="students" hidden>
+<header class="ph dk"><div class="wrap ph-in">
+  <div><h1 tabindex="-1">Learn the essentials. Then get hired.</h1><p class="lead">Two months, in person and online. You don't need experience, and you don't have to wait for your last semester.</p><div class="row"><a class="btn" href="/apply" data-tab="join">Apply now</a><a class="btn ghost" href="#curriculum">See the eight weeks</a></div></div>
+  <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
+</div></header>
 
 <section id="path"><div class="wrap">
   <div class="head"><h2>Your path to a job</h2><p class="lead">From application to offer, you always know the next step.</p></div>
-  <ol class="climb" id="climb"></ol>
+  <ol class="path7" id="climb"></ol>
 </div></section>
 
-<section class="orange"><div class="wrap nums">
-  <div><b>8</b><span>weeks, in four modules</span></div>
-  <div><b>17</b><span>career fields</span></div>
-  <div><b data-unis>160</b><span>universities on our list</span></div>
-  <div><b>0</b><span>experience needed to start</span></div>
+<section id="curriculum" class="alt"><div class="wrap">
+  <div class="head"><h2>Eight weeks, step by step</h2><p class="lead">Four two-week modules. Every module ends with something you can show an employer.</p></div>
+  <div class="wtabs" role="tablist" aria-label="Modules" id="modTabs"></div>
+  <div class="wcard" id="modPanel" role="tabpanel" tabindex="0"></div>
+  <p class="after"><b>After the eight weeks:</b> we keep matching you with partner companies for internships and jobs, and check in during your first months at work.</p>
 </div></section>
 
+<section id="learn"><div class="wrap">
+  <div class="head"><h2>What you'll learn</h2><p class="lead">Six areas every new professional needs.</p></div>
+  <ul class="learn">
+    <li><h3>CV, cover letters and LinkedIn</h3><p>We build your CV with you, write a cover letter that fits each job, and set up a LinkedIn profile recruiters notice.</p></li>
+    <li><h3>Interview preparation</h3><p>Know what to expect, practise answers out loud, and get scored mock interviews with honest feedback.</p></li>
+    <li><h3>Professional communication</h3><p>Write clear emails, present your work, follow up properly and speak with confidence in meetings.</p></li>
+    <li><h3>Finding opportunities</h3><p>Where internships and jobs are posted, how to apply well, and how to use your network, even a small one.</p></li>
+    <li><h3>Skills for your field</h3><p>A practical track in your own field, from engineering and health to law, business, IT and the arts, with a mini project.</p></li>
+    <li><h3>Starting your first job</h3><p>Workplace habits, deadlines, feedback and first impressions: what makes a new hire dependable.</p></li>
+  </ul>
+</div></section>
+
+<section id="fee" class="alt"><div class="wrap">
+  <div class="head"><h2>Fee and batches</h2><p class="lead">What it costs and when the next batch starts.</p></div>
+  <div class="facts">
+    <div><span>Program fee</span><b id="factFee"><span class="ph-x">[PROGRAM FEE]</span></b></div>
+    <div><span>Next batch starts</span><b id="factStart"><span class="ph-x">[START DATE]</span></b></div>
+    <div><span>Where</span><b id="factWhere"><span class="ph-x">[ADDRESS, CITY]</span> and online</b></div>
+  </div>
+</div></section>
+
+<section id="who"><div class="wrap">
+  <div class="head"><h2>Who can join</h2><p class="lead">If you want to be ready for work, you can apply.</p></div>
+  <div class="cols" style="--n:4">
+    <div><h3>Students</h3><p>In any year of your degree, getting ready before you graduate.</p></div>
+    <div><h3>Fresh graduates</h3><p>Just finished and looking for your first internship or job.</p></div>
+    <div><h3>Graduates still searching</h3><p>Out of university for a while and not yet in the role you want.</p></div>
+    <div><h3>Career switchers</h3><p>Working already, and ready to move into a new field.</p></div>
+  </div>
+</div></section>
+
+<section class="or"><div class="wrap">
+  <div class="head"><h2>Every discipline, 17 career fields</h2><p>Choose a field to see its open jobs.</p></div>
+  <div class="fields" id="fields"></div>
+</div></section>
+
+<section id="faq" class="faq"><div class="wrap">
+  <div class="head"><h2>Questions</h2><p class="lead">Can't find your answer? <a href="/apply">Ask us</a>.</p></div>
+  <div>
+  <details><summary>Do I need to be in my last semester?</summary><p>No. Students in any year, fresh graduates, graduates still looking for work and career switchers can all apply.</p></details>
+  <details><summary>Do I need work experience?</summary><p>No. The program starts from the basics and is built for people with little or no experience.</p></details>
+  <details><summary>Which disciplines can join?</summary><p>All of them. Training is grouped into career fields, including engineering, medicine and health, pharmacy, law, education, business, finance, IT, media and design, agriculture, sciences, social sciences, languages and tourism.</p></details>
+  <details><summary>How long is the program?</summary><p>Two months: eight weeks in four modules. The class schedule is shared when each batch opens.</p></details>
+  <details><summary>Is a job guaranteed?</summary><p>No one can promise an offer, because companies make the final choice. We prepare you, match you with partner companies that fit, support you through their interviews and keep matching you after the program ends.</p></details>
+  <details><summary>Will I get a certificate?</summary><p>Yes. Everyone who completes the eight weeks and the readiness check receives a certificate of completion.</p></details>
+  </div>
+</div></section>
+<section class="alt cta"><div class="wrap"><div><h2>Take the first step</h2><p>Fill in one short form. You can apply at any time.</p></div><a class="btn" href="/apply" data-tab="join">Apply now</a></div></section>
+</div>
+
+<!-- RECRUITERS -->
+<div class="page" data-page="companies" hidden>
+<header class="ph dk"><div class="wrap ph-in">
+  <div><h1 tabindex="-1">Hire people who are ready on day one</h1><p class="lead">Partner companies tell us what they need. We prepare people for those roles and introduce only the ones who are ready.</p><div class="row"><a class="btn" href="/apply" data-tab="hire">Request talent</a><a class="btn ghost" href="#" data-ask="We are a company. Build a complete hiring kit for a role we need. Ask me about the role first.">Build a hiring kit with AI</a></div></div>
+  <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
+</div></header>
 <section><div class="wrap">
-  <div class="head"><h2>Companies that hire through us</h2><p class="lead">Internships and entry-level jobs in the field you studied, or the one you want to move into.</p></div>
-  <div class="cos" data-cos="4"></div>
-  <div class="row" style="margin-top:28px"><a class="btn ghost" href="#companies">View all companies</a></div>
+  <div class="cols">
+    <div><h3>Pre-screened</h3><p>Only people who pass our readiness check, with a finished CV.</p></div>
+    <div><h3>Matched to your culture</h3><p>We learn how your company works and shortlist people who will fit.</p></div>
+    <div><h3>Support after hiring</h3><p>We check in during the first months, with you and the new hire.</p></div>
+  </div>
 </div></section>
-
-<section class="panel"><div class="wrap">
-  <div class="head"><h2>Open now</h2><p class="lead">Companies send these openings to universities. Pick one and we prepare you for that exact role.</p></div>
-  <div data-jobs="3"></div>
-  <div class="row" style="margin-top:28px"><a class="btn ghost" href="#jobs">See all jobs</a></div>
+<section id="partners" class="alt"><div class="wrap">
+  <div class="head"><h2>Companies that hire through us</h2><p class="lead">Internships and entry-level jobs across every field.</p></div>
+  <div class="row"><button class="adm sm" data-act="addco" style="margin-bottom:20px">Add company</button></div>
+  <div class="cos" data-cos="999"></div>
 </div></section>
+<section class="faq"><div class="wrap">
+  <div class="head"><h2>Hiring questions</h2></div>
+  <div>
+  <details><summary>I'm a company. How do I hire?</summary><p>Send a talent request with the role, number of people and city. We reply with a shortlist of ready candidates.</p></details>
+  <details><summary>Which fields can you cover?</summary><p>Any discipline. We group people into 17 career fields, from engineering, IT and finance to health, law, agriculture and tourism.</p></details>
+  <details><summary>Can we hire interns as well as full-time staff?</summary><p>Yes. Tell us which one you need in the request.</p></details>
+  <details><summary>Who makes the final decision?</summary><p>You do. We send the shortlist and support the interviews. The choice is always yours.</p></details>
+  </div>
+</div></section>
+<section class="or cta"><div class="wrap"><div><h2>Hiring? Get job-ready talent.</h2><p>Tell us the role, how many people and the city.</p></div><a class="btn ink" href="/apply" data-tab="hire">Request talent</a></div></section>
+</div>
 
-<section class="white"><div class="wrap">
-  <div class="head"><h2>Is your university on the list?</h2><p class="lead">Every discipline, from every university. If yours isn't listed, you can still apply.</p></div>
-  <form id="homeUni" class="row" style="flex-wrap:nowrap"><input id="hu" type="search" placeholder="University, city or subject" aria-label="Search universities"><button class="ink" style="flex:none">Search</button></form>
+<!-- UNIVERSITIES -->
+<div class="page" data-page="universities" hidden>
+<header class="ph dk"><div class="wrap ph-in">
+  <div><h1 tabindex="-1">Every university. Every discipline.</h1><p class="lead">Students in any year and graduates from any university can apply. <span id="uCount"></span></p><div class="row"><a class="btn" href="#finduni">Find your university</a><a class="btn ghost" href="/apply" data-tab="uni">Partner with us</a></div></div>
+  <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
+</div></header>
+<section id="finduni"><div class="wrap">
+  <div class="head"><h2>Find a university</h2><p class="lead">Search by name, city or subject, or pick a region.</p></div>
+  <div class="tools two"><input id="uq" type="search" placeholder="University, city or subject" aria-label="Search universities"><select id="ur" aria-label="Region"><option value="">All regions</option></select></div>
   <div class="regions" data-regions></div>
+  <p id="uMore" class="small" role="status" style="margin-bottom:18px"></p>
+  <div id="ulist" class="ulist"></div>
+  <div class="row" style="margin-top:20px"><button id="uAll" class="ink" data-act="uall">Show all universities</button></div>
 </div></section>
+<section class="alt"><div class="wrap cols">
+  <div><h3>For students</h3><p>Find your university, then apply. If it isn't listed, you can still apply: just type its name in the form.</p></div>
+  <div><h3>For universities</h3><p>Partner with us and your students get a two-month career program and introductions to companies that hire.</p></div>
+  <div><h3>How partnership works</h3><p>We agree a simple partnership, you share the program with your students, and we keep you updated on who joined and who was placed.</p></div>
+</div></section>
+<section class="or cta"><div class="wrap"><div><h2>Bring the program to your students</h2><p>Tell us about your university and who we should speak to.</p></div><a class="btn ink" href="/apply" data-tab="uni">Partner with us</a></div></section>
+</div>
 
+<!-- JOBS -->
+<div class="page" data-page="jobs" hidden>
+<header class="ph dk"><div class="wrap ph-in">
+  <div><h1 tabindex="-1">Pick the job you want. We get you ready for it.</h1><p class="lead">Companies email these openings to universities. We list them in one place, then prepare your CV, cover letter and interview for the one you choose.</p><div class="row"><a class="btn" href="#openings">See open jobs</a></div></div>
+  <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
+</div></header>
+<section id="openings"><div class="wrap">
+  <div class="row"><button class="adm sm" data-act="addjob" style="margin-bottom:20px">Add a job</button></div>
+  <div class="tools"><input id="jq" type="search" placeholder="Job, company, city or subject" aria-label="Search jobs"><select id="jf" aria-label="Career field"><option value="">All fields</option></select><select id="jt" aria-label="Type"><option value="">Jobs and internships</option><option>Job</option><option>Internship</option></select></div>
+  <p id="jMsg" class="small" role="status" style="margin-bottom:18px"></p>
+  <div data-jobs="999" id="jlist"></div>
+</div></section>
+<section class="alt" id="checker"><div class="wrap" data-scam="jobs"></div></section>
+<section><div class="wrap cols">
+  <div><h3>Choose a job</h3><p>Find an opening in your field, at any company, in any city.</p></div>
+  <div><h3>Get ready for it</h3><p>Press "Get ready for this job". We tailor your CV and run practice interviews for that role.</p></div>
+  <div><h3>Apply with confidence</h3><p>Apply the way the company asks, before the deadline, fully prepared.</p></div>
+</div></section>
+</div>
+
+<!-- STORIES -->
+<div class="page" data-page="stories" hidden>
+<header class="ph dk"><div class="wrap ph-in">
+  <div><h1 tabindex="-1">Two months ago, they were where you are</h1><p class="lead">Students and graduates from different universities and disciplines who joined the program, got ready and got hired.</p></div>
+  <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
+</div></header>
 <section><div class="wrap">
-  <div class="head"><h2>Success stories</h2><p class="lead">People from different universities and disciplines who joined the program and got hired.</p></div>
-  <div class="stories" data-stories="2"></div>
+  <div class="row"><button class="adm sm" data-act="addst" style="margin-bottom:20px">Add a story</button></div>
+  <div class="stories" data-stories="999"></div>
 </div></section>
-
-<section class="orange cta"><div class="wrap"><div><h2>Ready to start your career?</h2><p>Anyone can apply, at any time, from any university and any discipline.</p></div><a class="btn ink" href="#apply" data-tab="join">Apply now</a></div></section>
+<section class="or cta"><div class="wrap"><div><h2>Your story could be next</h2><p>Anyone can apply, from any university and any discipline.</p></div><a class="btn ink" href="/apply" data-tab="join">Apply now</a></div></section>
 </div>
 
 <!-- ABOUT -->
 <div class="page" data-page="about" hidden>
-<section class="open steps panel"><div class="wrap"><h1 tabindex="-1">The step between university and work</h1><p class="lead">We take people who have the degree, or are earning one, and get them ready for the job. Then we introduce them to companies that need them.</p><div class="row"><a class="btn" href="#students">See the program</a></div></div></section>
+<header class="ph dk"><div class="wrap ph-in">
+  <div><h1 tabindex="-1">The step between university and work</h1><p class="lead">We take people who have the degree, or are earning one, and get them ready for the job. Then we introduce them to companies that need them.</p><div class="row"><a class="btn" href="/students">See the program</a></div></div>
+  <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
+</div></header>
 <section><div class="wrap cols">
   <div><h3>Purpose</h3><p>Bridge the gap between education and employment, for every discipline and every university.</p></div>
   <div><h3>Why it matters</h3><p>Companies struggle to find graduates who are ready for work on day one, and graduates struggle to show they are.</p></div>
   <div><h3>Where it leads</h3><p>Internships and entry-level jobs at partner companies, in the field you studied or the one you want to move into.</p></div>
 </div></section>
-<section class="orange"><div class="wrap">
-  <h2 style="margin-bottom:44px">Who does what</h2>
+<section class="or"><div class="wrap">
+  <div class="head"><h2>Who does what</h2></div>
   <div class="cols">
     <div><h3>Universities</h3><p>Share the program with their students and graduates. We keep them updated on who joined and who was placed.</p></div>
     <div><h3>Our team</h3><p>Trains each person for eight weeks, builds the CV with them, runs mock interviews and checks they are ready.</p></div>
@@ -139,191 +275,100 @@
     <li><h3>We stay after you're hired</h3><p>We check in during the first months at work, with you and with the company.</p></li>
   </ul>
 </div></section>
-<section class="white cta"><div class="wrap"><div><h2>Study, hire or partner with us</h2><p>Tell us which one you are and we'll take it from there.</p></div><a class="btn" href="#contact">Get in touch</a></div></section>
-</div>
-
-<!-- STUDENTS -->
-<div class="page" data-page="students" hidden>
-<section class="open orange"><div class="wrap"><h1 tabindex="-1">Learn the essentials. Then get hired.</h1><p class="lead" style="color:var(--dark)">Two months, in person and online. You don't need experience, and you don't have to wait for your last semester.</p><div class="row"><a class="btn ink" href="#apply" data-tab="join">Apply now</a><a class="btn ghost" style="color:var(--dark)" href="#curriculum">See the eight weeks</a></div></div></section>
-
-<section id="learn"><div class="wrap">
-  <div class="head"><h2>What you'll learn</h2><p class="lead">Six areas every new professional needs.</p></div>
-  <ul class="learn">
-    <li><h3>CV, cover letters and LinkedIn</h3><p>We build your CV with you, write a cover letter that fits each job, and set up a LinkedIn profile recruiters notice.</p></li>
-    <li><h3>Interview preparation</h3><p>Know what to expect, practise answers out loud, and get scored mock interviews with honest feedback.</p></li>
-    <li><h3>Professional communication</h3><p>Write clear emails, present your work, follow up properly and speak with confidence in meetings.</p></li>
-    <li><h3>Finding opportunities</h3><p>Where internships and jobs are posted, how to apply well, and how to use your network, even a small one.</p></li>
-    <li><h3>Skills for your field</h3><p>A practical track in your own field, from engineering and health to law, business, IT and the arts, with a mini project.</p></li>
-    <li><h3>Starting your first job</h3><p>Workplace habits, deadlines, feedback and first impressions: what makes a new hire dependable.</p></li>
-  </ul>
-</div></section>
-
-<section id="curriculum" class="panel"><div class="wrap">
-  <div class="head"><h2>Eight weeks, step by step</h2><p class="lead">Four two-week modules. Every module ends with something you can show an employer.</p></div>
-  <div class="mods"><div role="tablist" aria-label="Modules" id="modTabs"></div><div class="mod" id="modPanel" role="tabpanel" tabindex="0"></div></div>
-  <p class="lead" style="margin-top:32px"><b style="color:#fff">After the eight weeks:</b> we keep matching you with partner companies for internships and jobs, and check in during your first months at work.</p>
-</div></section>
-
-<section id="who" class="white"><div class="wrap">
-  <div class="head"><h2>Who can join</h2><p class="lead">If you want to be ready for work, you can apply.</p></div>
-  <div class="cols" style="--n:4">
-    <div><h3>Students</h3><p>In any year of your degree, getting ready before you graduate.</p></div>
-    <div><h3>Fresh graduates</h3><p>Just finished and looking for your first internship or job.</p></div>
-    <div><h3>Graduates still searching</h3><p>Out of university for a while and not yet in the role you want.</p></div>
-    <div><h3>Career switchers</h3><p>Working already, and ready to move into a new field.</p></div>
+<section class="alt" id="trainers"><div class="wrap">
+  <div class="head"><h2>Your trainers</h2><p class="lead">The people who run the eight weeks.</p></div>
+  <div class="trainers" id="trainerList">
+    <div><div class="photo sm" role="img" aria-label="Space for a trainer photo"><span>Photo: trainer</span></div><h3 class="ph-x">[TRAINER NAME]</h3><p class="ph-x">[ROLE AND EXPERIENCE]</p></div>
+    <div><div class="photo sm" role="img" aria-label="Space for a trainer photo"><span>Photo: trainer</span></div><h3 class="ph-x">[TRAINER NAME]</h3><p class="ph-x">[ROLE AND EXPERIENCE]</p></div>
+    <div><div class="photo sm" role="img" aria-label="Space for a trainer photo"><span>Photo: trainer</span></div><h3 class="ph-x">[TRAINER NAME]</h3><p class="ph-x">[ROLE AND EXPERIENCE]</p></div>
   </div>
 </div></section>
-
-<section class="orange"><div class="wrap">
-  <div class="head"><h2>Every discipline, 17 career fields</h2><p style="font-size:18px">Choose a field to see its open jobs.</p></div>
-  <div class="fields" id="fields"></div>
-</div></section>
-
-<section id="faq" class="faq"><div class="wrap">
-  <div class="head"><h2>Questions</h2><p class="lead">Can't find your answer? <a href="#contact">Ask us</a>.</p></div>
-  <div>
-  <details><summary>Do I need to be in my last semester?</summary><p>No. Students in any year, fresh graduates, graduates still looking for work and career switchers can all apply.</p></details>
-  <details><summary>Do I need work experience?</summary><p>No. The program starts from the basics and is built for people with little or no experience.</p></details>
-  <details><summary>Which disciplines can join?</summary><p>All of them. Training is grouped into career fields, including engineering, medicine and health, pharmacy, law, education, business, finance, IT, media and design, agriculture, sciences, social sciences, languages and tourism.</p></details>
-  <details><summary>How long is the program?</summary><p>Two months: eight weeks in four modules. The class schedule is shared when each batch opens.</p></details>
-  <details><summary>Is a job guaranteed?</summary><p>No one can promise an offer, because companies make the final choice. We prepare you, match you with partner companies that fit, support you through their interviews and keep matching you after the program ends.</p></details>
-  <details><summary>Will I get a certificate?</summary><p>Yes. Everyone who completes the eight weeks and the readiness check receives a certificate of completion.</p></details>
-  </div>
-</div></section>
-<section class="panel cta"><div class="wrap"><div><h2>Take the first step</h2><p style="color:var(--mut)">Fill in one short form. You can apply at any time.</p></div><a class="btn" href="#apply" data-tab="join">Apply now</a></div></section>
+<section class="or cta"><div class="wrap"><div><h2>Study, hire or partner with us</h2><p>Tell us which one you are and we'll take it from there.</p></div><a class="btn ink" href="/apply">Get in touch</a></div></section>
 </div>
 
-<!-- RECRUITERS -->
-<div class="page" data-page="companies" hidden>
-<section class="open white"><div class="wrap"><h1 tabindex="-1">Hire people who are ready on day one</h1><p class="lead">Partner companies tell us what they need. We prepare people for those roles and introduce only the ones who are ready.</p><div class="row"><a class="btn" href="#apply" data-tab="hire">Request talent</a><a class="btn ghost" href="#partners">See partner companies</a><a class="btn ghost" href="#" data-ask="We are a company. Build a complete hiring kit for a role we need. Ask me about the role first.">Build a hiring kit with AI</a></div></div></section>
-<section class="orange"><div class="wrap cols">
-  <div><h3>Pre-screened</h3><p>Only people who pass our readiness check, with a finished CV.</p></div>
-  <div><h3>Matched to your culture</h3><p>We learn how your company works and shortlist people who will fit.</p></div>
-  <div><h3>Support after hiring</h3><p>We check in during the first months, with you and the new hire.</p></div>
-</div></section>
-<section id="partners"><div class="wrap">
-  <div class="head"><h2>Companies that hire through us</h2><p class="lead">Internships and entry-level jobs across every field.</p></div>
-  <div class="row"><button class="adm sm" data-act="addco" style="margin-bottom:20px">Add company</button></div>
-  <div class="cos" data-cos="999"></div>
-</div></section>
-<section class="panel faq"><div class="wrap">
-  <div class="head"><h2>Hiring questions</h2></div>
-  <div>
-  <details><summary>I'm a company. How do I hire?</summary><p>Send a talent request with the role, number of people and city. We reply with a shortlist of ready candidates.</p></details>
-  <details><summary>Which fields can you cover?</summary><p>Any discipline. We group people into 17 career fields, from engineering, IT and finance to health, law, agriculture and tourism.</p></details>
-  <details><summary>Can we hire interns as well as full-time staff?</summary><p>Yes. Tell us which one you need in the request.</p></details>
-  <details><summary>Who makes the final decision?</summary><p>You do. We send the shortlist and support the interviews. The choice is always yours.</p></details>
-  </div>
-</div></section>
-<section class="orange cta"><div class="wrap"><div><h2>Hiring? Get job-ready talent.</h2><p>Tell us the role, how many people and the city.</p></div><a class="btn ink" href="#apply" data-tab="hire">Request talent</a></div></section>
-</div>
-
-<!-- UNIVERSITIES -->
-<div class="page" data-page="universities" hidden>
-<section class="open steps panel"><div class="wrap"><h1 tabindex="-1">Every university. Every discipline.</h1><p class="lead">Students in any year and graduates from any university can apply. <span id="uCount"></span></p><div class="row"><a class="btn" href="#finduni">Find your university</a><a class="btn ghost" href="#apply" data-tab="uni">Partner with us</a></div></div></section>
-<section id="finduni" class="white"><div class="wrap">
-  <div class="head"><h2>Find a university</h2><p class="lead">Search by name, city or subject, or pick a region.</p></div>
-  <div class="tools two"><input id="uq" type="search" placeholder="University, city or subject" aria-label="Search universities"><select id="ur" aria-label="Region"><option value="">All regions</option></select></div>
-  <div class="regions" data-regions style="margin:0 0 28px"></div>
-  <p id="uMore" class="small" role="status" style="margin-bottom:18px"></p>
-  <div id="ulist" class="ulist"></div>
-  <div class="row" style="margin-top:20px"><button id="uAll" class="ink" data-act="uall">Show all universities</button></div>
-</div></section>
-<section class="orange"><div class="wrap cols">
-  <div><h3>For students</h3><p>Find your university, then apply. If it isn't listed, you can still apply: just type its name in the form.</p></div>
-  <div><h3>For universities</h3><p>Partner with us and your students get a two-month career program and introductions to companies that hire.</p></div>
-  <div><h3>How partnership works</h3><p>We agree a simple partnership, you share the program with your students, and we keep you updated on who joined and who was placed.</p></div>
-</div></section>
-<section class="cta"><div class="wrap"><div><h2>Bring the program to your students</h2><p style="color:var(--mut)">Tell us about your university and who we should speak to.</p></div><a class="btn" href="#apply" data-tab="uni">Partner with us</a></div></section>
-</div>
-
-<!-- JOBS -->
-<div class="page" data-page="jobs" hidden>
-<section class="open steps panel"><div class="wrap"><h1 tabindex="-1">Pick the job you want. We get you ready for it.</h1><p class="lead">Companies email these openings to universities. We list them in one place, then prepare your CV, cover letter and interview for the one you choose.</p><div class="row"><a class="btn" href="#openings">See open jobs</a></div></div></section>
-<section id="openings"><div class="wrap">
-  <div class="row"><button class="adm sm" data-act="addjob" style="margin-bottom:20px">Add a job</button></div>
-  <div class="tools"><input id="jq" type="search" placeholder="Job, company, city or subject" aria-label="Search jobs"><select id="jf" aria-label="Career field"><option value="">All fields</option></select><select id="jt" aria-label="Type"><option value="">Jobs and internships</option><option>Job</option><option>Internship</option></select></div>
-  <p id="jMsg" class="small" role="status" style="margin-bottom:18px"></p>
-  <div data-jobs="999" id="jlist"></div>
-</div></section>
-<section class="orange"><div class="wrap cols">
-  <div><h3>Choose a job</h3><p>Find an opening in your field, at any company, in any city.</p></div>
-  <div><h3>Get ready for it</h3><p>Click "Get ready for this job". We tailor your CV and run practice interviews for that role.</p></div>
-  <div><h3>Apply with confidence</h3><p>Apply the way the company asks, before the deadline, fully prepared.</p></div>
-</div></section>
-</div>
-
-<!-- STORIES -->
-<div class="page" data-page="stories" hidden>
-<section class="open orange"><div class="wrap"><h1 tabindex="-1">Two months ago, they were where you are</h1><p class="lead" style="color:var(--dark)">Students and graduates from different universities and disciplines who joined the program, got ready and got hired.</p></div></section>
-<section><div class="wrap">
-  <div class="row"><button class="adm sm" data-act="addst" style="margin-bottom:20px">Add a story</button></div>
-  <div class="stories" data-stories="999"></div>
-</div></section>
-<section class="white cta"><div class="wrap"><div><h2>Your story could be next</h2><p>Anyone can apply, from any university and any discipline.</p></div><a class="btn" href="#apply" data-tab="join">Apply now</a></div></section>
-</div>
-
-<!-- CONTACT -->
+<!-- APPLY / CONTACT -->
 <div class="page" data-page="contact" hidden>
-<section class="open" style="padding-bottom:40px"><div class="wrap"><h1 tabindex="-1">Tell us where you want to go</h1><p class="lead" style="margin-bottom:0">Choose what fits you and fill in the form. We'll turn it into a message you can send us.</p><p id="contactTop" class="lead" style="margin:14px 0 0"></p></div></section>
-<section id="apply" style="padding-top:0"><div class="wrap">
+<header class="ph dk"><div class="wrap ph-in">
+  <div><h1 tabindex="-1">Tell us where you want to go</h1><p class="lead">Choose what fits you and fill in the form. It comes straight to our team, and we reply by email within two working days.</p><p id="contactTop" class="lead"></p></div>
+  <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
+</div></header>
+<section id="apply"><div class="wrap">
   <div class="tabs" role="tablist" aria-label="Choose a form"><button role="tab" id="t_join" data-tab="join" aria-controls="fJoin" aria-selected="true">I want to join</button><button role="tab" id="t_hire" data-tab="hire" aria-controls="fHire" aria-selected="false">I want to hire</button><button role="tab" id="t_uni" data-tab="uni" aria-controls="fUni" aria-selected="false">I'm a university</button></div>
   <div class="form">
     <form id="fJoin" data-f="join" role="tabpanel" aria-labelledby="t_join">
-      <div class="g2"><label>Full name<input id="j_name" required autocomplete="name"></label><label>Phone or WhatsApp<input id="j_phone" type="tel" required autocomplete="tel"></label>
-      <label>Email (optional)<input id="j_email" type="email" autocomplete="email"></label><label>City<input id="j_city" required></label>
+      <div class="g2"><label>Full name<input id="j_name" required autocomplete="name"></label><label>Phone number<input id="j_phone" type="tel" required autocomplete="tel"></label>
+      <label>Email <small>(we reply by email)</small><input id="j_email" type="email" required autocomplete="email"></label><label>City<input id="j_city" required></label>
       <label>University<input id="j_uni" required list="unilist" placeholder="Start typing to pick from the list"></label><label>Degree or discipline<input id="j_deg" required placeholder="e.g. BS Civil Engineering"></label>
       <label>Where are you now?<select id="j_stage"><option>Student, before final year</option><option>Final-year student</option><option>Fresh graduate</option><option>Graduate, still looking for work</option><option>Working, want to switch fields</option></select></label><label>Field you want to work in<select id="j_field"></select></label></div>
       <label>Job you want to get ready for (optional)<input id="j_job" placeholder="Pick one on the Jobs page, or type it"></label>
       <label>Companies you'd like to work for (optional)<textarea id="j_cos" rows="2" placeholder="Up to five"></textarea></label>
-      <button>Prepare my application</button>
+      <button>Send my application</button>
     </form>
     <form id="fHire" data-f="hire" role="tabpanel" aria-labelledby="t_hire" hidden>
       <div class="g2"><label>Company name<input id="h_co" required autocomplete="organization"></label><label>Your name<input id="h_name" required autocomplete="name"></label>
-      <label>Phone or WhatsApp<input id="h_phone" type="tel" required autocomplete="tel"></label><label>Email (optional)<input id="h_email" type="email" autocomplete="email"></label>
+      <label>Phone number<input id="h_phone" type="tel" required autocomplete="tel"></label><label>Work email <small>(we reply by email)</small><input id="h_email" type="email" required autocomplete="email"></label>
       <label>Role you're hiring for<input id="h_role" required placeholder="e.g. Site engineer trainee"></label><label>Career field<select id="h_field"></select></label>
       <label>How many people<input id="h_count" type="number" min="1" value="2" required></label><label>City<input id="h_city" required></label></div>
       <label>Anything we should know about your team or culture? (optional)<textarea id="h_note" rows="2"></textarea></label>
-      <button>Prepare my request</button>
+      <button>Send my request</button>
     </form>
     <form id="fUni" data-f="uni" role="tabpanel" aria-labelledby="t_uni" hidden>
       <div class="g2"><label>University<input id="u_uni" required list="unilist"></label><label>City<input id="u_city" required></label>
       <label>Your name<input id="u_name" required autocomplete="name"></label><label>Your role<input id="u_role" placeholder="e.g. Career services officer"></label>
-      <label>Phone or WhatsApp<input id="u_phone" type="tel" required autocomplete="tel"></label><label>Email (optional)<input id="u_email" type="email" autocomplete="email"></label></div>
+      <label>Phone number<input id="u_phone" type="tel" required autocomplete="tel"></label><label>Email <small>(we reply by email)</small><input id="u_email" type="email" required autocomplete="email"></label></div>
       <label>Which departments or how many students? (optional)<textarea id="u_note" rows="2"></textarea></label>
-      <button>Prepare my message</button>
+      <button>Send my message</button>
     </form>
     <datalist id="unilist"></datalist>
-    <div id="out" class="out" hidden><h3 tabindex="-1" id="outTitle">Ready to send</h3><pre></pre><div class="row" id="send"></div><p id="sendNote" class="small" style="margin-top:14px"></p></div>
+    <div id="out" class="out" hidden><h3 tabindex="-1" id="outTitle"></h3><p id="outMsg"></p><div id="outFallback" hidden><pre></pre><div class="row" id="send"></div><p id="sendNote" class="small" style="margin-top:14px"></p></div></div>
+  </div>
+</div></section>
+<!-- Static copy of the form for Netlify form detection. The page sends it with fetch. -->
+<form name="apply" data-netlify="true" netlify-honeypot="company_website" hidden><input name="kind"><input name="name"><input name="contact"><textarea name="message"></textarea><input name="company_website"></form>
+</div>
+
+<!-- MY CAREER -->
+<div class="page" data-page="me" hidden>
+<header class="ph dk"><div class="wrap ph-in">
+  <div><p class="eyebrow">My career dashboard</p><h1 tabindex="-1">Your copilot keeps everything here.</h1><p class="lead">Readiness score, personal plan, job matches, documents and interview practice. Private to you.</p></div>
+  <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
+</div></header>
+<section class="dk me-sec"><div class="wrap">
+  <div id="meApp"></div>
+  <h2 class="tools-h">Tools</h2>
+  <div class="cp-tiles">
+    <button class="cp-tile" data-cp="check"><b>01</b><h3>Readiness score</h3><p>Five questions, six skills scored, your gaps named.</p></button>
+    <button class="cp-tile" data-cp="room"><b>02</b><h3>Voice interview room</h3><p>The AI asks out loud. You answer. Every answer scored with a better version.</p></button>
+    <button class="cp-tile" data-cp="cv"><b>03</b><h3>CV studio</h3><p>A finished CV and cover letter for the job you want, ready to download.</p></button>
+    <button class="cp-tile" data-cp="fitall"><b>04</b><h3>Job fit scanner</h3><p>A fit score on every job, with exactly what to prepare.</p></button>
+    <a class="cp-tile" href="#meApp"><b>05</b><h3>Your own 8-week plan</h3><p>Tasks built around you, ticked off as you go.</p></a>
+    <button class="cp-tile" data-ask="We are a company. Build a complete hiring kit for a role we need. Ask me about the role first."><b>06</b><h3>Hiring kit for companies</h3><p>Job description, screening questions, scorecard and onboarding plan.</p></button>
   </div>
 </div></section>
 </div>
-<!-- MY CAREER -->
-<div class="page" data-page="me" hidden>
-<section class="open panel cp-open"><div class="wrap"><p class="eyebrow">My career dashboard</p><h1 tabindex="-1">Your copilot keeps everything here.</h1><p class="lead">Readiness score, personal plan, job matches, documents and interview practice. Private to you.</p></div></section>
-<section><div class="wrap" id="meApp"></div></section>
-</div>
 </main>
 
-<footer><div class="wrap">
-  <div class="cols">
-    <div><a class="logo" href="#home" style="margin-bottom:14px">Placement Institute</a><p class="small">Career readiness for every discipline.</p></div>
-    <div><b>Students</b><ul><li><a href="#students">The program</a></li><li><a href="#curriculum">Eight weeks</a></li><li><a href="#jobs">Jobs</a></li><li><a href="#faq">Questions</a></li></ul></div>
-    <div><b>Partners</b><ul><li><a href="#companies">For recruiters</a></li><li><a href="#universities">Universities</a></li><li><a href="#stories">Stories</a></li><li><a href="#about">About</a></li></ul></div>
-    <div><b>Contact</b><p id="contactFoot" class="small"></p><ul><li><a href="#contact">Send us a message</a></li></ul></div>
+<footer class="dk foot"><div class="wrap">
+  <div class="fcols">
+    <div><a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#ff6b1a"/><path d="M7 31h8v-7h8v-7h8V9" fill="none" stroke="#18191b" stroke-width="4.5"/></svg><span>Placement<br>Institute</span></a><p class="small">Career readiness for every discipline.</p></div>
+    <div><b>Students</b><ul><li><a href="/students#curriculum">The eight weeks</a></li><li><a href="/jobs">Open jobs</a></li><li><a href="/my-career">My career</a></li><li data-if-stories hidden><a href="/stories">Stories</a></li></ul></div>
+    <div><b>Partners</b><ul><li><a href="/recruiters">For recruiters</a></li><li><a href="/universities">For universities</a></li><li><a href="/about">About us</a></li></ul></div>
+    <div><b>Contact</b><div id="contactFoot"></div><ul><li><a href="/apply">Send us a message</a></li></ul></div>
   </div>
-  <div class="row"><button class="sm ghost" data-act="admin">Manage site</button><button class="sm adm" data-act="contact">Edit contact details</button></div>
+  <p class="small" style="margin-top:10px"><a href="/admin" rel="nofollow">Team login</a></p>
+  <div class="row foot-admin" hidden><a class="btn sm ghost" href="/admin">Admin dashboard</a><button class="sm ghost" data-act="admin">Manage site</button><button class="sm ghost adm" data-act="contact">Edit contact details</button><a class="btn sm ghost adm" href="/ops.html">Open Ops Bot</a></div>
 </div></footer>
 
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 
-<script src="claude-shim.js"></script>
-<script src="universities.js"></script>
-<script src="data.js"></script>
-<script src="app.js"></script>
-<script src="motion.js"></script>
-<script src="agent.js"></script>
-<script src="copilot.js"></script>
+<script src="/claude-shim.js"></script>
+<script src="/universities.js"></script>
+<script src="/data.js"></script>
+<script src="/app.js"></script>
+<script src="/agent.js"></script>
+<script src="/copilot.js"></script>
+<script src="/extras.js"></script>
+<!--theme-js-->
 </body>
 </html>

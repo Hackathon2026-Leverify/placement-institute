@@ -1,0 +1,7 @@
+/* Version A: the new design direction.
+   Charcoal page headers, menu and footer. White content with light grey alternate sections. Orange for action.
+   Calm motion: colour changes on hover, the ticker and nothing else. */
+:root{
+  --bg:#fff;--alt:#f5f5f6;--ink:#18191b;--mut:#5b5f66;--line:#e2e3e6;--card:#fff;--field:#fff;--link:#b03f00;
+  --dk:#18191b;--dk-card:#232529
+}

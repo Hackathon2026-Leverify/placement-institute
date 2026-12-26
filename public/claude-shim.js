@@ -56,7 +56,7 @@
   const content = source('content', () => api('/api/content'));
   const inbox = source('inbox', () => api('/api/site/inbox'));
   const requests = source('requests', () => api('/api/requests'));
-  const CONTENT = ['companies', 'jobs', 'stories'];
+  const CONTENT = ['companies', 'jobs', 'stories', 'batches', 'trainers'];
 
   function watch(src, map, cb, err) {
     const sub = { ok: v => cb(map(v)), err };
@@ -101,7 +101,7 @@
         };
         case 'contact': return {
           get: async () => docSnap('contact', (await api('/api/content')).contact || null),
-          onSnapshot: (cb, err) => watch(content, c => docSnap('contact', c.contact && (c.contact.phone || c.contact.email) ? c.contact : null), cb, err),
+          onSnapshot: (cb, err) => watch(content, c => docSnap('contact', c.contact && Object.keys(c.contact).length ? c.contact : null), cb, err),
           set: async data => { await put('/api/site/contact', data); refresh(content); }
         };
         case 'inbox': return {

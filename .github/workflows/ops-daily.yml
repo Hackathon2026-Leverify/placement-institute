@@ -1,0 +1,22 @@
+# Wakes the Ops Bot every morning at 8:00 Pakistan time (03:00 UTC) so the briefing is ready when the team starts.
+# Needs: repository variable APP_URL (e.g. https://placement-institute-xxxx.a.run.app)
+#        repository secret OPS_CRON_KEY (same value as the server's OPS_CRON_KEY, 32+ random characters)
+name: Ops Bot daily run
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run the daily work
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          OPS_CRON_KEY: ${{ secrets.OPS_CRON_KEY }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$OPS_CRON_KEY" ]; then
+            echo "APP_URL or OPS_CRON_KEY is not set yet; skipping."; exit 0
+          fi
+          curl -fsS -X POST "$APP_URL/api/ops/run" -H "X-Ops-Key: $OPS_CRON_KEY" -H "Content-Type: application/json" -o /dev/null -w "Ops Bot run: HTTP %{http_code}\n"

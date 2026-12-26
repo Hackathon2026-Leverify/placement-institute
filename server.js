@@ -7,33 +7,19 @@ import { config, checkConfig } from './src/config.js';
 import { createStore } from './src/store.js';
 import { authRoutes, requireTeam } from './src/auth.js';
 import { aiRoutes } from './src/ai.js';
+import { opsRoutes } from './src/ops.js';
+import { ROUTES, renderPage } from './src/pages.js';
+import { adminRoutes } from './src/admin.js';
+import { COLLECTIONS, pick, missing, str, cleanSettings, publicSettings, logAction } from './public/pi-core.js';
+import fs from 'node:fs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(dir, 'public');
 
-/* ---------- validation helpers ---------- */
-const FIELDS = {
-  companies: ['name', 'industry', 'city', 'field', 'roles', 'site', 'sample', 'added'],
-  jobs: ['title', 'company', 'city', 'type', 'field', 'deadline', 'via', 'disciplines', 'details', 'link', 'sample', 'added'],
-  stories: ['name', 'university', 'discipline', 'company', 'role', 'batch', 'quote', 'sample', 'added']
-};
+/* ---------- validation helpers (rules shared with the browser demo: public/pi-core.js) ---------- */
 const ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const VID = /^v_[a-f0-9]{32}$/;
-const str = (v, n = 5000) => String(v ?? '').slice(0, n);
-const httpsOnly = v => (/^https:\/\//i.test(v || '') ? str(v, 500) : '');
-function pick(col, body) {
-  const out = {};
-  for (const k of FIELDS[col]) {
-    const v = body?.[k];
-    if (v === undefined || v === null || v === '') continue;
-    if (k === 'sample') out[k] = !!v;
-    else if (k === 'added') out[k] = Number(v) || Date.now();
-    else if (k === 'site' || k === 'link') { const u = httpsOnly(v); if (u) out[k] = u; }
-    else out[k] = str(v);
-  }
-  if (!out.added) out.added = Date.now();
-  return out;
-}
+const LABEL = { companies: 'company', jobs: 'job', stories: 'story', batches: 'batch', trainers: 'trainer' };
 const visitorId = req => { const v = String(req.get('X-Visitor-Id') || ''); return VID.test(v) ? v : ''; };
 function requireVisitor(req, res, next) { const v = visitorId(req); if (!v) return res.status(400).json({ error: 'Missing visitor id' }); req.vid = v; next(); }
 const jsonSize = v => Buffer.byteLength(JSON.stringify(v ?? null));
@@ -62,34 +48,44 @@ export async function buildApp(store) {
   app.get('/healthz', (req, res) => res.json({ ok: true }));
   authRoutes(app);
   aiRoutes(app, visitorId);
+  opsRoutes(app, store, visitorId);
+  adminRoutes(app, store, visitorId);
 
   // Public website content (read-only)
   app.get('/api/content', async (req, res) => {
-    const [companies, jobs, stories, contact] = await Promise.all([store.list('companies'), store.list('jobs'), store.list('stories'), store.get('site', 'contact')]);
+    const [companies, jobs, stories, batches, trainers, contact] = await Promise.all(['companies', 'jobs', 'stories', 'batches', 'trainers'].map(c => store.list(c)).concat(store.get('site', 'contact')));
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ companies, jobs, stories, contact: contact ? { phone: contact.phone || '', email: contact.email || '' } : {} });
+    res.json({ companies, jobs, stories, batches: batches.filter(b => b.status !== 'Draft'), trainers, contact: publicSettings(contact) });
   });
 
-  // Team: companies, jobs, stories (create/update/delete)
-  for (const col of Object.keys(FIELDS)) {
+  // Team: companies, jobs, stories, batches, trainers (create/update/delete)
+  const who = req => req.team.name || req.team.email;
+  for (const col of Object.keys(COLLECTIONS)) {
     app.get(`/api/${col}`, async (req, res) => res.json(await store.list(col)));
     app.put(`/api/${col}/:id`, requireTeam, async (req, res) => {
       if (!ID.test(req.params.id)) return res.status(400).json({ error: 'Bad id' });
-      const data = pick(col, req.body);
-      if (col === 'companies' && !data.name) return res.status(400).json({ error: 'Name is required' });
-      if (col === 'jobs' && (!data.title || !data.company)) return res.status(400).json({ error: 'Title and company are required' });
-      if (col === 'stories' && (!data.name || !data.quote)) return res.status(400).json({ error: 'Name and quote are required' });
-      res.json(await store.set(col, req.params.id, data));
+      const data = pick(col, req.body), need = missing(col, data);
+      if (need.length) return res.status(400).json({ error: `Please fill in: ${need.join(', ')}` });
+      const old = await store.get(col, req.params.id);
+      const saved = await store.set(col, req.params.id, data);
+      await logAction(store, who(req), `${old ? 'Edited' : 'Added'} ${LABEL[col]}: ${data.name || data.title}`);
+      res.json(saved);
     });
     app.delete(`/api/${col}/:id`, requireTeam, async (req, res) => {
       if (!ID.test(req.params.id)) return res.status(400).json({ error: 'Bad id' });
-      await store.del(col, req.params.id); res.status(204).end();
+      const old = await store.get(col, req.params.id);
+      await store.del(col, req.params.id);
+      if (old) await logAction(store, who(req), `Removed ${LABEL[col]}: ${old.name || old.title}`);
+      res.status(204).end();
     });
   }
 
-  // Team: contact details and inbox status
+  // Team: website settings (contact, fee, dates) and inbox status
+  app.get('/api/site/settings', requireTeam, async (req, res) => res.json(cleanSettings({}, (await store.get('site', 'contact')) || {})));
   app.put('/api/site/contact', requireTeam, async (req, res) => {
-    res.json(await store.set('site', 'contact', { phone: str(req.body?.phone, 40), email: str(req.body?.email, 200) }));
+    const saved = await store.set('site', 'contact', cleanSettings(req.body, (await store.get('site', 'contact')) || {}));
+    await logAction(store, who(req), 'Updated the website settings');
+    res.json(saved);
   });
   app.get('/api/site/inbox', requireTeam, async (req, res) => res.json((await store.get('site', 'inbox')) || { done: [], hidden: [] }));
   app.put('/api/site/inbox', requireTeam, async (req, res) => {
@@ -123,12 +119,15 @@ export async function buildApp(store) {
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
-  // Website
-  app.use(express.static(PUBLIC, { extensions: ['html'], maxAge: config.production ? '1h' : 0, index: 'index.html' }));
-  app.get('/{*splat}', (req, res) => res.sendFile(path.join(PUBLIC, 'index.html')));
+  // Website: every page has its own address, title and description
+  const shell = () => fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
+  const page = route => (req, res) => res.type('html').set('Cache-Control', config.production ? 'public, max-age=300' : 'no-cache').send(renderPage(shell(), route));
+  for (const r of ROUTES) app.get(r.path === '/' ? ['/', '/index.html'] : [r.path, r.path + '/'], page(r));
+  app.use(express.static(PUBLIC, { extensions: ['html'], maxAge: config.production ? '1h' : 0, index: false }));
+  app.get('/{*splat}', page(ROUTES[0]));
 
   app.use((err, req, res, next) => {
-    console.error(err);
+    if (!err.status || err.status >= 500) console.error(err);
     if (res.headersSent) return next(err);
     res.status(err.status || 500).json({ error: err.expose ? err.message : 'Server error' });
   });

@@ -17,11 +17,17 @@ The career readiness and placement website, with the same design and features as
 
 | Method and path | Who | Purpose |
 |---|---|---|
-| `GET /api/content` | everyone | Companies, jobs, stories, contact details |
-| `GET /api/{companies,jobs,stories}` | everyone | One list |
-| `PUT /api/{companies,jobs,stories}/:id` | team | Create or update |
-| `DELETE /api/{companies,jobs,stories}/:id` | team | Remove |
-| `PUT /api/site/contact` | team | WhatsApp number and email |
+| `GET /api/content` | everyone | Companies, jobs, stories, open batches, trainers, public settings (fee, dates, email, address) |
+| `GET /api/{companies,jobs,stories,batches,trainers}` | everyone | One list |
+| `PUT /api/{companies,jobs,stories,batches,trainers}/:id` | team | Create or update |
+| `DELETE /api/{companies,jobs,stories,batches,trainers}/:id` | team | Remove |
+| `GET /api/site/settings`, `PUT /api/site/contact` | team | Website settings: fee, next start, schedule, email, phone, address, hours |
+| `POST /api/apply` | everyone | The three website forms (student, company, university); name, phone and email required; rate limited |
+| `GET /api/me/applications` | visitor | The visitor's own applications and their status (no team notes) |
+| `GET /api/admin/overview` | team | Dashboard numbers, to-do list, 14-day trend, batches, activity |
+| `GET /api/admin/leads`, `PATCH/DELETE /api/admin/leads/:id` | team | Applications: status, batch, owner, notes, edits |
+| `GET /api/admin/leads.csv?kind=` | team | Export to Excel |
+| `GET /api/admin/learners`, `GET /api/admin/log` | team | Career-dashboard users; activity log |
 | `GET/PUT /api/site/inbox` | team | Done/archived state of handed-over requests |
 | `GET /api/requests` | team | Requests the assistant handed to the team |
 | `GET/PUT /api/me/requests` | visitor | The visitor's own handover requests |
@@ -30,6 +36,14 @@ The career readiness and placement website, with the same design and features as
 | `GET /api/auth/config`, `GET /api/auth/me`, `POST /api/auth/google`, `POST /api/auth/logout` | | Team sign-in |
 
 "Visitor" endpoints are keyed by an anonymous random id kept in the visitor's browser (header `X-Visitor-Id`). Reading the public site and talking to the assistant need no login, so the public can use them; every endpoint that changes site content, or reads the team inbox, requires team sign-in.
+
+## Dashboards
+
+**Admin dashboard: `/admin`** (team sign-in). Overview with numbers, to-do list, 14-day trend, pipelines, batches and activity; student applications, company requests and university requests, each with a status pipeline, batch, "handled by", notes, history, email templates and Excel export; the assistant inbox; learners using the career dashboard; the talent pool; batches, jobs, partner companies, success stories and trainers; website settings (fee, next start, schedule, email, address) that replace the placeholders on the site; and an activity log. The team contacts people by email only.
+
+**Student dashboard: `/my-career`**. Readiness score and skills, applications with live status (set by the team), next steps, 8-week plan, matching and saved jobs, documents (CV builder), profile, interview practice, talent pool, download or clear my data.
+
+**Static site (Netlify).** `npm run build:site` makes `dist/version-*`. A static host has no server, so the build adds `demo-api.js`: it answers the `/api` calls in each visitor's own browser with the same rules as the server (`public/pi-core.js`), so both dashboards work and are labelled as a preview. Applications are also sent to Netlify Forms, so they reach the team. Shared data (applications visible to the whole team, jobs you publish from the dashboard) needs the Cloud Run server.
 
 ## Run locally
 
@@ -108,3 +122,25 @@ Then set `GCP_WORKLOAD_IDENTITY_PROVIDER` to `projects/PROJECT_NUMBER/locations/
 - Refusal fallback is on: if the model declines a request, the API retries it on a suitable fallback model in the same call.
 - Voice interview uses the browser's speech features. Speaking works in all modern browsers; the microphone works in Chrome and Edge.
 - Sample companies and jobs are marked "Sample". Replace them before going public.
+
+## Ops Bot (the team's AI operations assistant)
+
+Open `/ops.html` (or press "Manage site", then "Open Ops Bot") and sign in with a team account.
+
+- **Daily briefing**: open requests, new today, jobs closing within 7 days, expired jobs still listed, talent pool size.
+- **Inbox triage**: every request the website assistant passed on is ranked (high/medium/low) with a ready-to-send reply. You check it and send it by email.
+- **Job email to listing**: paste a job email a company sent to universities; Ops Bot fills in the listing and you publish it.
+- **Talent matches**: students who join the talent pool (from "My career") are matched to open jobs. Companies only see anonymous codes such as `PI-8902E4`.
+- **Chat**: ask it to draft university emails, company outreach, deadline reminders or shortlists, or to clean up expired jobs.
+- **Nothing happens without approval**: it only proposes new jobs, removals, messages and "done" marks. A team member approves each one.
+
+It runs every morning at 8:00 Pakistan time through `.github/workflows/ops-daily.yml`. That needs the repository variable `APP_URL`, plus the secret `OPS_CRON_KEY` with the same value set on the server. It also runs on its own when a team member opens the console and the last run is over 12 hours old.
+
+Counts, deadlines and matching work without AI. Triage, drafts, reading job emails and chat need `ANTHROPIC_API_KEY` on the server.
+
+## Public tools added for students
+
+- **Fake job checker** (Jobs page): flags fee requests, CNIC or bank requests, "no interview" promises and similar warning signs. It runs in the browser, so it also works on the static Netlify site.
+- **Apply kit** on every job: a fit check, a tailored cover letter and likely interview questions, made by the assistant.
+- **Share** on every job: the phone's share sheet, or copies the job text.
+- **Talent pool** on "My career": students opt in with consent and can leave at any time, which deletes their details.

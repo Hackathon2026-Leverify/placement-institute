@@ -1,0 +1,29 @@
+/* Fake job checker, talent pool card, apply-kit buttons. Uses the site's colour variables so it follows the dark and light themes. */
+.xk-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px)}
+.xk-two{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.xk-box h2{font-size:clamp(24px,2.6vw,34px);line-height:1.15;margin:6px 0 12px}
+.xk-box textarea{width:100%;margin-top:10px}
+.xk-res{margin-top:4px}
+.xk-meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 16px}
+.xk-meter i{display:block;height:100%;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.xk-verdict{font:800 22px var(--display);margin:0}
+.xk-flags{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.xk-flags li{padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.08);border-left:4px solid var(--c,#999);font-size:15px}
+.xk-flags li b{display:block}
+.xk-flags li span{color:var(--mut);font-size:14px}
+.xk-hi{--c:#e5484d}.xk-md{--c:#f5a524}.xk-ok{--c:#30a46c}
+.xk-tip{color:var(--mut);font-size:14px;margin-top:12px}
+.xk-pool .xk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:14px}
+.xk-pool label{font-size:14px}
+.xk-pool .xk-full{grid-column:1/-1}
+label.xk-consent{display:flex;flex-direction:row;gap:10px;align-items:flex-start;font-size:14px;font-weight:500;color:var(--mut);margin-top:14px}
+label.xk-consent input{width:18px;height:18px;flex:none;margin:2px 0 0;order:-1}
+.xk-code{display:inline-block;font:800 20px var(--display);color:var(--orange);letter-spacing:.04em}
+.xk-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(48,164,108,.15);color:#30a46c}
+.job .side .xk-kit,.job .side .xk-wa{white-space:nowrap}
+a.xk-wa{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.xk-scam{gap:clamp(24px,5vw,72px)}
+.xk-scam .lead{margin:14px 0 8px}
+.xk-scam label{margin-bottom:6px}
+.xk-scam textarea{margin-top:0;min-height:170px;resize:vertical}
+@media (max-width:760px){.xk-two,.xk-pool .xk-grid{grid-template-columns:1fr}}

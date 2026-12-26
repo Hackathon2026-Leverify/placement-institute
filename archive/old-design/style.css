@@ -75,6 +75,18 @@ nav .wrap{display:flex;align-items:center;gap:20px;min-height:76px}
 .nums b{display:block;font:900 clamp(56px,8vw,112px)/1 "Red Hat Display",sans-serif;letter-spacing:-.04em}
 .nums span{font-weight:600;font-size:17px}
 
+/* home: one card per page */
+.explore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.xp{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px 22px 56px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s}
+.xp small{font-weight:700;color:var(--orange);letter-spacing:.06em}
+.xp p{color:var(--mut);font-size:15px}
+.xp i{position:absolute;left:22px;bottom:18px;font-style:normal;font-weight:700;color:var(--orange);transition:transform .2s}
+.xp:hover,.xp:focus-visible{transform:translateY(-3px);border-color:var(--orange)}
+.xp:hover i,.xp:focus-visible i{transform:translateX(6px)}
+@media (max-width:980px){.explore{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.explore{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.xp,.xp i{transition:none}}
+
 /* climb: the path as rising steps */
 .climb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:4px}
 .climb li{background:var(--panel);padding:18px 14px;border-top:5px solid var(--orange);min-height:calc(130px + var(--i)*34px)}

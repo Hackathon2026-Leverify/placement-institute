@@ -1,5 +1,6 @@
 // Data store: Firestore in production, an in-memory copy for local testing.
-// Collections: companies, jobs, stories, site (docs: contact, inbox), requests (one doc per visitor), visitors (one doc per visitor: profile).
+// Collections: companies, jobs, stories, site (docs: contact, inbox), requests (one doc per visitor), visitors (one doc per visitor: profile),
+// talent (one doc per visitor who opted in to the talent pool), ops (doc: latest = Ops Bot daily briefing).
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 

@@ -22,6 +22,10 @@ export const config = {
   claudeModel: process.env.CLAUDE_MODEL || 'claude-opus-5-6',
   aiPerVisitorPer10Min: Number(process.env.AI_RATE_LIMIT) || 40,
 
+  // Ops Bot: a scheduler (GitHub Actions or Cloud Scheduler) sends this key to run the daily work.
+  // Leave empty to run it only from the Ops console. Use 32+ random characters.
+  opsCronKey: String(process.env.OPS_CRON_KEY || '').length >= 32 ? process.env.OPS_CRON_KEY : '',
+
   // Local only: sign in as this email without Google (ignored in production)
   devLoginEmail: process.env.NODE_ENV === 'production' ? '' : String(process.env.DEV_LOGIN_EMAIL || '').trim().toLowerCase()
 };

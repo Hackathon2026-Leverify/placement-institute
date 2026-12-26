@@ -13,6 +13,10 @@ const D = () => { // first use: this browser's saved copy, or the site's publish
     db = {};
     for (const c of ['companies', 'jobs', 'stories', 'batches', 'trainers']) for (const x of seed[c] || []) if (x && x.id) (db[c] = db[c] || {})[x.id] = { ...x };
     if (seed.contact) db.site = { contact: { ...seed.contact } };
+  } else { // a copy saved earlier: published details fill in anything still empty there
+    const pubc = (window.SITE_DATA || {}).contact || {};
+    const c = ((db.site = db.site || {}).contact = db.site.contact || {});
+    for (const [k, v] of Object.entries(pubc)) if (v && !c[k]) c[k] = v;
   }
   return db;
 };

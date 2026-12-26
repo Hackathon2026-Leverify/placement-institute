@@ -10,17 +10,21 @@ import { aiRoutes } from './src/ai.js';
 import { opsRoutes } from './src/ops.js';
 import { ROUTES, renderPage } from './src/pages.js';
 import { adminRoutes } from './src/admin.js';
+import { accountRoutes, accountMiddleware } from './src/accounts.js';
 import { COLLECTIONS, pick, missing, str, cleanSettings, publicSettings, logAction } from './public/pi-core.js';
 import fs from 'node:fs';
 
-const dir = path.dirname(fileURLToPath(import.meta.url));
+// import.meta is empty when Netlify bundles this file for a function; the function never serves files itself
+const SELF = (() => { try { return fileURLToPath(import.meta.url); } catch (e) { return ''; } })();
+const dir = SELF ? path.dirname(SELF) : process.cwd();
 const PUBLIC = path.join(dir, 'public');
 
 /* ---------- validation helpers (rules shared with the browser demo: public/pi-core.js) ---------- */
 const ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const VID = /^v_[a-f0-9]{32}$/;
 const LABEL = { companies: 'company', jobs: 'job', stories: 'story', batches: 'batch', trainers: 'trainer' };
-const visitorId = req => { const v = String(req.get('X-Visitor-Id') || ''); return VID.test(v) ? v : ''; };
+// Signed-in users always get their account's private id; anonymous visitors use the random id kept in their browser.
+const visitorId = req => { if (req.account?.vid) return req.account.vid; const v = String(req.get('X-Visitor-Id') || ''); return VID.test(v) ? v : ''; };
 function requireVisitor(req, res, next) { const v = visitorId(req); if (!v) return res.status(400).json({ error: 'Missing visitor id' }); req.vid = v; next(); }
 const jsonSize = v => Buffer.byteLength(JSON.stringify(v ?? null));
 
@@ -41,12 +45,14 @@ export async function buildApp(store) {
   app.use('/api', (req, res, next) => {
     if (req.method === 'GET' || req.method === 'HEAD') return next();
     const origin = req.get('Origin');
-    if (origin && origin !== `${req.protocol}://${req.get('host')}`) return res.status(403).json({ error: 'Cross-site request blocked' });
+    if (origin && origin !== `${req.protocol}://${req.get('host')}` && !config.allowedOrigins.includes(origin.toLowerCase())) return res.status(403).json({ error: 'Cross-site request blocked' });
     next();
   });
 
   app.get('/healthz', (req, res) => res.json({ ok: true }));
-  authRoutes(app);
+  app.use('/api', accountMiddleware(store));
+  authRoutes(app, store);
+  accountRoutes(app, store);
   aiRoutes(app, visitorId);
   opsRoutes(app, store, visitorId);
   adminRoutes(app, store, visitorId);
@@ -134,9 +140,12 @@ export async function buildApp(store) {
   return app;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  checkConfig();
-  const store = await createStore({ mode: config.db, projectId: config.gcpProject, seedFile: path.join(PUBLIC, 'data.js') });
-  const app = await buildApp(store);
-  app.listen(config.port, () => console.log(`Placement Institute listening on port ${config.port} (db: ${store.kind})`));
+// Started directly (node server.js / Cloud Run). On Netlify the app is built by netlify/functions/api.mjs instead.
+if (SELF && process.argv[1] && SELF === path.resolve(process.argv[1])) {
+  (async () => {
+    checkConfig();
+    const store = await createStore({ mode: config.db, projectId: config.gcpProject, seedFile: path.join(PUBLIC, 'data.js') });
+    const app = await buildApp(store);
+    app.listen(config.port, () => console.log(`Placement Institute listening on port ${config.port} (db: ${store.kind})`));
+  })().catch(e => { console.error(e); process.exit(1); });
 }

@@ -1,0 +1,37 @@
+/* Accounts: header button, sign-up panel on My career, account bar, sign-in dialogs */
+.acct-btn{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:15px;border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 16px;white-space:nowrap;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.acct-btn:hover{border-color:#fff}
+body.pi-in .acct-btn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-right:8px;vertical-align:1px}
+
+/* My career: signed out shows the sign-up panel, signed in shows the dashboard */
+body:not(.pi-in) [data-page="me"] #meApp,
+body:not(.pi-in) [data-page="me"] .tools-h,
+body:not(.pi-in) [data-page="me"] .cp-tiles{display:none}
+.acct-gate{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(22px,4vw,40px);margin-bottom:28px}
+.acct-gate h2{font-size:clamp(24px,3vw,32px);margin:6px 0 12px}
+.acct-gate p{color:var(--mut);max-width:40em}
+.acct-gate .row{margin-top:20px;gap:12px;flex-wrap:wrap}
+.acct-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.acct-list li{padding-left:28px;position:relative;color:var(--mut)}
+.acct-list li::before{content:"✓";position:absolute;left:0;color:var(--orange);font-weight:800}
+.acct-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:20px}
+.acct-bar .small{margin-left:6px}
+.acct-bar .row{gap:8px}
+
+/* dialogs */
+.acct-dlg{position:relative;width:min(460px,calc(100% - 32px))}
+.acct-dlg form{display:block}
+.acct-dlg label{margin-bottom:14px;font-size:15px}
+.acct-dlg input{display:block;width:100%;margin-top:6px}
+.acct-dlg .btn{width:100%;margin-top:6px}
+.acct-dlg .btn.danger{background:#c62828;border-color:#c62828;color:#fff}
+.acct-dlg .acct-x{position:absolute;top:14px;right:14px;min-height:36px;padding:4px 10px}
+.acct-err{color:#ff8a80;font-weight:600;margin:10px 0 0;min-height:1em}
+.acct-more{margin-top:16px;font-size:15px}
+.acct-dlg a{color:var(--link,var(--orange))}
+
+@media (max-width:860px){
+  .acct-gate{grid-template-columns:1fr}
+  .acct-btn{padding:6px 12px;font-size:14px}
+}
+@media (max-width:460px){ .acct-btn{max-width:7em;padding:6px 10px} nav .wrap{gap:10px} }

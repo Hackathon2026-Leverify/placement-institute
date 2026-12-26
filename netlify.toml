@@ -1,7 +1,13 @@
-# Static deploy of the website (no backend). The Express API runs on Cloud Run.
+# Netlify: the main website (dist/site) with its API as a Netlify Function (netlify/functions/api.mjs)
+# and Netlify Blobs as the database. Build with: node scripts/build-site.mjs c --public --live
+# Deploy:  netlify deploy --prod --dir dist/site --functions netlify/functions --no-build
+# The owner's admin portal (dist/admin-portal) is deployed to its own Netlify site (see README).
 [build]
-  publish = "public"
-  command = ""
+  publish = "dist/site"
+  command = "node scripts/build-site.mjs c --public --live"
+
+[functions]
+  node_bundler = "esbuild"
 
 [[headers]]
   for = "/*"

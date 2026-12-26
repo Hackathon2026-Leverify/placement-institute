@@ -24,7 +24,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 const failed = e => toast(e.status === 401 ? 'Your sign-in has ended. Please sign in again.' : 'Could not do that: ' + e.message);
 
 /* ---------- what the dashboard knows ---------- */
-const S = { me: null, leads: null, content: null, settings: null, learners: null, talent: null, requests: null, inbox: null, ov: null };
+const S = { me: null, leads: null, content: null, settings: null, learners: null, talent: null, requests: null, inbox: null, ov: null, users: null, traffic: null };
 const load = {
   leads: async () => (S.leads = await api('/api/admin/leads')),
   content: async () => (S.content = await api('/api/content')),
@@ -32,7 +32,9 @@ const load = {
   learners: async () => (S.learners = await api('/api/admin/learners')),
   talent: async () => (S.talent = await api('/api/talent')),
   inbox: async () => { [S.requests, S.inbox] = await Promise.all([api('/api/requests'), api('/api/site/inbox')]); },
-  ov: async () => (S.ov = await api('/api/admin/overview'))
+  ov: async () => (S.ov = await api('/api/admin/overview')),
+  users: async () => (S.users = await api('/api/admin/users')),
+  traffic: async (days = 30) => (S.traffic = await api('/api/admin/traffic?days=' + days))
 };
 const handovers = () => {
   const done = new Set(S.inbox?.done || []), hidden = new Set(S.inbox?.hidden || []);
@@ -43,11 +45,11 @@ const handovers = () => {
 /* ---------- navigation ---------- */
 const VIEWS = [
   ['Today'],
-  ['overview', 'Overview'],
+  ['overview', 'Overview'], ['traffic', 'Website visits'],
   ['Applications'],
   ['join', 'Students'], ['hire', 'Company requests'], ['uni', 'Universities'], ['inbox', 'Assistant inbox'],
   ['People'],
-  ['learners', 'Learners'], ['talent', 'Talent pool'],
+  ['users', 'Accounts'], ['learners', 'Learners'], ['talent', 'Talent pool'],
   ['Program and website'],
   ['batches', 'Batches'], ['jobs', 'Jobs'], ['companies', 'Partner companies'], ['stories', 'Success stories'], ['trainers', 'Trainers'], ['settings', 'Website settings'],
   ['Records'],
@@ -66,7 +68,7 @@ function drawNav() {
     `<a href="#${k}" class="${k === cur ? 'on' : ''}" ${k === cur ? 'aria-current="page"' : ''}><span>${esc(l)}</span>${counts[k] != null ? `<span class="n ${counts[k] ? '' : 'z'}">${counts[k]}</span>` : ''}</a>`).join('');
 }
 const view = () => { const v = location.hash.slice(1).split('/')[0]; return TITLES[v] ? v : 'overview'; };
-const crumbs = { join: 'Applications', hire: 'Applications', uni: 'Applications', inbox: 'Applications', learners: 'People', talent: 'People', batches: 'Program and website', jobs: 'Program and website', companies: 'Program and website', stories: 'Program and website', trainers: 'Program and website', settings: 'Program and website', activity: 'Records', overview: 'Today' };
+const crumbs = { join: 'Applications', hire: 'Applications', uni: 'Applications', inbox: 'Applications', users: 'People', learners: 'People', talent: 'People', traffic: 'Today', batches: 'Program and website', jobs: 'Program and website', companies: 'Program and website', stories: 'Program and website', trainers: 'Program and website', settings: 'Program and website', activity: 'Records', overview: 'Today' };
 
 async function route() {
   const v = view();
@@ -93,7 +95,7 @@ function funnel(kind, by) {
 }
 const RENDER = {};
 RENDER.overview = async () => {
-  await Promise.all([load.ov(), load.leads(), load.inbox().catch(() => {})]);
+  await Promise.all([load.ov(), load.leads(), load.inbox().catch(() => {}), load.users().catch(() => {}), load.traffic(14).catch(() => {})]);
   const o = S.ov, L = o.leads;
   const hello = (() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })();
   $('#crumb').textContent = hello + (S.me?.name ? ', ' + S.me.name.split(' ')[0] : '');
@@ -107,6 +109,8 @@ RENDER.overview = async () => {
     ${k(o.inProgram, 'students in the program', '#join')}
     ${k(o.placed, 'placed in jobs', '#join')}
     ${k(o.jobs.open, `open jobs${o.jobs.closing ? ` (${o.jobs.closing} closing soon)` : ''}`, '#jobs', o.jobs.expired)}
+    ${S.users ? k(S.users.length, `accounts (${S.users.filter(u => Date.now() - u.created < 7 * DAY).length} new this week)`, '#users') : ''}
+    ${S.traffic ? k(S.traffic.days.at(-1).views, `page views today (${S.traffic.days.at(-1).visitors} visitors)`, '#traffic') : ''}
   </section>
   <div class="cols">
     <section class="card"><div class="h"><h2>To do</h2></div>
@@ -366,6 +370,49 @@ RENDER.settings = async () => {
   };
 };
 
+/* ---------- accounts (people who signed up on the website) ---------- */
+RENDER.users = async () => {
+  await Promise.all([load.users(), load.learners().catch(() => {})]);
+  const U = S.users;
+  $('#view').innerHTML = `<p class="small" style="margin:0 0 12px">Everyone who created an account on the website. Each person sees only their own dashboard. Passwords are never stored or shown: if someone forgets theirs, make a reset link here and email it to them.</p>
+    <div class="tools"><input type="search" id="uq" placeholder="Search name, email, phone…" aria-label="Search accounts"></div><div id="ut"></div>`;
+  const drawT = () => {
+    const q = $('#uq').value.toLowerCase(), rows = U.filter(u => !q || [u.name, u.email, u.phone].join(' ').toLowerCase().includes(q));
+    $('#ut').innerHTML = rows.length ? `<div class="tw"><table><thead><tr><th>Name</th><th>Phone</th><th>Readiness</th><th>Applications</th><th>Joined</th><th>Last sign-in</th><th></th></tr></thead><tbody>${rows.map(u => {
+      const lr = S.learners?.find(x => x.key === u.learner);
+      return `<tr><td><b>${esc(u.name)}</b><a class="small" href="mailto:${esc(u.email)}?subject=${encodeURIComponent('Placement Institute')}">${esc(u.email)}</a></td><td>${esc(u.phone)}</td>
+        <td>${lr ? `<button class="ghost sm" data-learner="${esc(lr.key)}">${lr.readiness ?? '–'}${lr.readiness != null ? '/100' : ''}</button>` : '<span class="small">Not started</span>'}</td><td>${u.applications || ''}</td>
+        <td><span title="${esc(fmtTime(u.created))}">${esc(ago(u.created))}</span></td><td><span title="${esc(fmtTime(u.lastLogin))}">${esc(ago(u.lastLogin))}</span>${u.logins ? `<span class="small">${u.logins} sign-ins</span>` : ''}</td>
+        <td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="ghost sm" data-a="resetlink" data-id="${esc(u.id)}">Reset link</button><button class="danger sm" data-a="deluser" data-id="${esc(u.id)}">Delete</button></div></td></tr>`; }).join('')}</tbody></table></div>`
+      : `<div class="card empty"><h3>${U.length ? 'Nothing matches' : 'No accounts yet'}</h3><p>${U.length ? 'Try another search.' : 'When someone signs up on the website, they appear here.'}</p></div>`;
+  };
+  $('#uq').oninput = drawT; drawT();
+};
+async function resetLink(id) {
+  try {
+    const r = await send(`/api/admin/users/${id}/reset-link`, 'POST', {});
+    const body = `Dear ${r.name.split(' ')[0]},\n\nYou asked us to reset your Placement Institute password. Open this link within 48 hours and choose a new password:\n\n${r.link}\n\nIf you did not ask for this, you can ignore this email.\n\nKind regards,\nPlacement Institute`;
+    dialog(`<h2>Reset link for ${esc(r.name)}</h2><p class="small">It works once, for 48 hours. Send it only to ${esc(r.email)}.</p><textarea rows="4" readonly style="width:100%">${esc(r.link)}</textarea>
+      <div class="row" style="margin-top:10px"><a class="btn sm" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Reset your Placement Institute password')}&body=${encodeURIComponent(body)}">Email it to ${esc(r.name.split(' ')[0])}</a><button type="button" class="ghost sm" data-a="copylink">Copy link</button></div>`, async () => {}, 'Done');
+    $('#dlg [data-a="copylink"]').onclick = () => navigator.clipboard.writeText(r.link).then(() => toast('Link copied'));
+  } catch (e) { failed(e); }
+}
+
+/* ---------- website visits ---------- */
+RENDER.traffic = async () => {
+  await Promise.all([load.traffic(30), load.users().catch(() => {})]);
+  const T = S.traffic, d = T.days, sum = (k, n) => d.slice(-n).reduce((a, x) => a + x[k], 0);
+  const max = Math.max(1, ...d.map(x => x.views));
+  $('#view').innerHTML = `<section class="kpis" aria-label="Visits">
+      <div class="kpi"><b>${d.at(-1).views}</b><span>page views today</span></div><div class="kpi"><b>${d.at(-1).visitors}</b><span>visitors today</span></div>
+      <div class="kpi"><b>${sum('views', 7)}</b><span>page views, last 7 days</span></div><div class="kpi"><b>${sum('signups', 7)}</b><span>new accounts, last 7 days</span></div>
+      <div class="kpi"><b>${sum('views', 30)}</b><span>page views, last 30 days</span></div><div class="kpi"><b>${T.accounts}</b><span>accounts in total</span></div></section>
+    <div class="cols"><section class="card"><div class="h"><h2>Page views, last 30 days</h2></div>
+      <div class="bars" role="img" aria-label="Page views per day">${d.map(x => `<div title="${esc(fmtDate(x.day))}: ${x.views} views, ${x.visitors} visitors, ${x.signups} sign-ups"><small>${x.views || ''}</small><i class="${x.views ? '' : 'zero'}" style="height:${Math.max(2, x.views / max * 100)}%"></i><small>${x.day.slice(8)}</small></div>`).join('')}</div></section>
+    <section class="card"><div class="h"><h2>Most visited pages</h2><span class="small">30 days</span></div>${T.pages.length ? `<div class="funnel">${T.pages.map(([p, n]) => `<div><span>${esc(p)}</span><s><i style="width:${n / T.pages[0][1] * 100}%"></i></s><b>${n}</b></div>`).join('')}</div>` : '<p class="small">Visits show here as people use the website.</p>'}</section></div>
+    <p class="small">Counted on the website itself, without cookies or tracking companies. A "visitor" is one browser or account per day.</p>`;
+};
+
 /* ---------- activity ---------- */
 RENDER.activity = async () => {
   const log = await api('/api/admin/log');
@@ -411,7 +458,9 @@ document.addEventListener('click', e => {
     tpl: () => { const l = S.leads.find(x => x.id === id), t = TEMPLATES[l.kind][+a.dataset.i]; location.href = `mailto:${encodeURIComponent(l.fields.email)}?subject=${encodeURIComponent(t[2] || 'Placement Institute')}&body=${encodeURIComponent(t[1](l) + '\n\nKind regards,\nPlacement Institute')}`; },
     add: () => editItem(col), edit: () => editItem(col, id), del: () => removeItem(col, id),
     purge: () => { const old = (S.content.jobs || []).filter(j => isDate(j.deadline) && j.deadline < today()); if (!old.length) return toast('No closed jobs to remove'); dialog(`<h2>Remove ${old.length} closed ${old.length === 1 ? 'job' : 'jobs'}?</h2><p class="small">${old.map(j => esc(j.title + ' · ' + j.company)).join('<br>')}</p>`, async () => { for (const j of old) await api('/api/jobs/' + j.id, { method: 'DELETE' }); toast('Closed jobs removed'); route(); }, 'Remove'); },
-    done: () => inboxMark(id, 'done'), hide: () => inboxMark(id, 'hidden')
+    done: () => inboxMark(id, 'done'), hide: () => inboxMark(id, 'hidden'),
+    resetlink: () => resetLink(id),
+    deluser: () => { const u = S.users?.find(x => x.id === id); if (u) dialog(`<h2>Delete the account of ${esc(u.name)}?</h2><p class="small">Their sign-in and career dashboard (profile, plan, documents) are deleted. Applications they sent stay in your lists. This cannot be undone.</p>`, async () => { await api('/api/admin/users/' + id, { method: 'DELETE' }); toast('Account deleted'); route(); }, 'Delete'); }
   }[a.dataset.a];
   if (act) act();
 });
@@ -438,8 +487,17 @@ async function gate() {
   const box = $('#gsi'), err = $('#gerr'); box.innerHTML = ''; err.textContent = '';
   let cfg = {}; try { cfg = await api('/api/auth/config'); } catch { err.textContent = 'The server is not reachable right now. Please try again in a minute.'; return; }
   const done = m => start(m);
-  if (cfg.devLogin) { const b = document.createElement('button'); b.textContent = cfg.demo ? 'Open the demo dashboard' : 'Sign in (local test account)'; b.onclick = async () => { try { done(await api('/api/auth/dev', { method: 'POST' })); } catch (e) { err.textContent = e.message; } }; box.appendChild(b); return; }
-  if (!cfg.clientId) { err.textContent = 'Team sign-in is not set up yet (GOOGLE_CLIENT_ID is missing on the server).'; return; }
+  if (cfg.devLogin) { const b = document.createElement('button'); b.textContent = cfg.demo ? 'Open the demo dashboard' : 'Sign in (local test account)'; b.onclick = async () => { try { done(await api('/api/auth/dev', { method: 'POST' })); } catch (e) { err.textContent = e.message; } }; box.appendChild(b); }
+  const f = $('#ownerForm');
+  if (cfg.ownerReady) {
+    f.hidden = false; f.email.focus();
+    f.onsubmit = async e => {
+      e.preventDefault(); err.textContent = ''; const b = f.querySelector('button'); b.disabled = true;
+      try { done(await send('/api/auth/owner', 'POST', { email: f.email.value.trim(), password: f.password.value })); f.reset(); }
+      catch (x) { err.textContent = x.message; f.password.value = ''; f.password.focus(); } finally { b.disabled = false; }
+    };
+  } else if (!cfg.devLogin) err.textContent = 'The owner password is not set yet. On your computer, in the project folder, run: npm run owner-password';
+  if (!cfg.clientId) return;
   const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
   s.onload = () => { google.accounts.id.initialize({ client_id: cfg.clientId, callback: async r => { try { done(await api('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential: r.credential }) })); } catch (e) { err.textContent = e.message; } } }); google.accounts.id.renderButton(box, { size: 'large', shape: 'pill', text: 'signin_with' }); };
   s.onerror = () => { err.textContent = 'Google sign-in could not load.'; };

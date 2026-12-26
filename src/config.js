@@ -15,7 +15,13 @@ export const config = {
   teamEmails: list(process.env.TEAM_EMAILS),          // exact addresses allowed to manage the site
   teamDomain: String(process.env.TEAM_DOMAIN || '').trim().toLowerCase(), // or a whole Google Workspace domain
   sessionSecret: process.env.SESSION_SECRET || '',
-  sessionHours: Number(process.env.SESSION_HOURS) || 8,
+  sessionHours: Number(process.env.SESSION_HOURS) || 8,       // owner / team sign-in
+  userSessionDays: Number(process.env.USER_SESSION_DAYS) || 30, // students and other signed-up users
+
+  // Other sites allowed to call this API with cookies (the owner's admin portal, which proxies /api here)
+  allowedOrigins: list(process.env.ALLOWED_ORIGINS),
+  // Public address of the main website (used in password reset links)
+  siteUrl: String(process.env.SITE_URL || process.env.URL || '').replace(/\/$/, ''),
 
   // AI assistant
   anthropicKey: process.env.ANTHROPIC_API_KEY || '',

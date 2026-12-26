@@ -234,7 +234,7 @@ document.addEventListener('submit',async e=>{
   const fields=Object.fromEntries(Object.entries(MAP[k]).map(([id,f])=>[f,$('#'+id).value.trim()]).filter(r=>r[1]));
   lastMsg={kind:k,title,text,fields,who:WHO[k],name:$('#'+nameId).value.trim(),contact:fields.email||$('#'+phoneId).value.trim()};
   btn.disabled=true;const label=btn.textContent;btn.textContent='Sending…';
-  let ok=false,why='';try{await toServer(lastMsg);ok=true}catch(err){if(err.status===400||err.status===429)why=err.message;else try{await toNetlify(lastMsg);ok=true}catch(e2){}}
+  let ok=false,why='';try{await toServer(lastMsg);ok=true;if(!window.PI_DEMO)toNetlify(lastMsg).catch(()=>{})/* the owner's email alert */}catch(err){if(err.status===400||err.status===429)why=err.message;else try{await toNetlify(lastMsg);ok=true}catch(e2){}}
   btn.disabled=false;btn.textContent=label;
   let net=false;if(ok&&window.PI_DEMO){try{await toNetlify(lastMsg);net=true}catch(e3){}}
   lastMsg.sent=ok&&(!window.PI_DEMO||net);$('#out').hidden=false;

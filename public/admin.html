@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Admin · Placement Institute</title>
+<title>Admin portal · Placement Institute</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/admin.css">
@@ -15,10 +15,14 @@
 <section id="gate" class="gate" hidden>
   <div class="gate-card">
     <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M17 4h3v3"/></svg></span>
-    <h1>Team sign-in</h1>
-    <p>The admin dashboard is for the Placement Institute team: applications, companies, universities, batches, jobs and website settings.</p>
+    <h1>Owner sign-in</h1>
+    <p>This admin portal is private to the owner of Placement Institute.</p>
+    <form id="ownerForm" class="gate-form" hidden>
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Sign in</button>
+    </form>
     <div id="gsi"></div><p id="gerr" class="err" role="alert"></p>
-    <p class="small"><a href="/">Back to the website</a></p>
   </div>
 </section>
 
@@ -27,7 +31,7 @@
     <a class="brand" href="#overview"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M17 4h3v3"/></svg></span><span>Placement Institute<small>Admin</small></span></a>
     <nav id="nav" aria-label="Admin sections"></nav>
     <div class="side-foot">
-      <a href="/" target="_blank" rel="noopener">View website ↗</a>
+      <a href="https://placement-institute-pk.netlify.app/" id="siteLink" target="_blank" rel="noopener">View website ↗</a>
       <a href="/ops.html" id="opsLink">Ops Bot ↗</a>
       <span id="who" class="small"></span>
       <button class="sm ghost" id="out">Sign out</button>

@@ -50,7 +50,7 @@
     })();
     return src.loading;
   }
-  setInterval(() => { if (document.visibilityState === 'visible') for (const s of sources.values()) if (s.subs.size) refresh(s); }, 30000);
+  setInterval(() => { if (document.visibilityState === 'visible') for (const s of sources.values()) if (s.subs.size) refresh(s); }, 180000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') for (const s of sources.values()) if (s.subs.size) refresh(s); });
 
   const content = source('content', () => api('/api/content'));

@@ -13,10 +13,10 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { createStore } = await import('../src/store.js');
 const { buildApp } = await import('../server.js');
 
-let server, base;
+let server, base, store;
 const VID = 'v_' + 'a'.repeat(32);
 before(async () => {
-  const store = await createStore({ mode: 'memory', seedFile: path.join(root, 'public', 'data.js') });
+  store = await createStore({ mode: 'memory', seedFile: path.join(root, 'public', 'data.js') });
   const app = await buildApp(store);
   await new Promise(r => { server = app.listen(0, '127.0.0.1', r); });
   base = `http://127.0.0.1:${server.address().port}`;
@@ -186,4 +186,87 @@ test('website settings: team edits, public sees only the public fields', async (
 test('AI endpoint reports unavailable without a key', async () => {
   const r = await req('/api/ai', { method: 'POST', headers: { 'X-Visitor-Id': VID }, body: JSON.stringify({ messages: [{ role: 'user', content: 'hi' }] }) });
   assert.equal(r.status, 503);
+});
+
+/* ---------- user accounts ---------- */
+const cookieOf = r => (r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).filter(c => !c.endsWith('=')).join('; ');
+const VID2 = 'v_' + 'b'.repeat(32);
+
+test('accounts: sign up keeps anonymous work, sign in, private data per account', async () => {
+  // anonymous visitor saves a career profile first
+  await req('/api/me/profile', { method: 'PUT', headers: { 'X-Visitor-Id': VID2 }, body: JSON.stringify({ about: { name: 'Hira' }, updated: 1 }) });
+  const bad = await req('/api/account/signup', { method: 'POST', headers: { 'X-Visitor-Id': VID2 }, body: JSON.stringify({ name: 'Hira Khan', email: 'hira@example.com', phone: '0300 1234567', password: 'short' }) });
+  assert.equal(bad.status, 400);
+  const noPhone = await req('/api/account/signup', { method: 'POST', body: JSON.stringify({ name: 'Hira Khan', email: 'hira@example.com', phone: '', password: 'a-good-password-1' }) });
+  assert.equal(noPhone.status, 400);
+  const r = await req('/api/account/signup', { method: 'POST', headers: { 'X-Visitor-Id': VID2 }, body: JSON.stringify({ name: 'Hira Khan', email: 'Hira@Example.com', phone: '0300 1234567', password: 'a-good-password-1' }) });
+  assert.equal(r.status, 201);
+  const hira = cookieOf(r);
+  assert.match(hira, /pi_user=/);
+  assert.equal((await req('/api/account/signup', { method: 'POST', body: JSON.stringify({ name: 'Other', email: 'hira@example.com', phone: '0300 7654321', password: 'another-password-2' }) })).status, 409);
+
+  // her anonymous profile moved to the account; the old anonymous id no longer has it
+  const mine = await (await req('/api/me/profile', { headers: { Cookie: hira, 'X-Visitor-Id': VID2 } })).json();
+  assert.equal(mine.about.name, 'Hira');
+  assert.equal(await (await req('/api/me/profile', { headers: { 'X-Visitor-Id': VID2 } })).json(), null);
+
+  // a second account sees nothing of hers
+  const r2 = await req('/api/account/signup', { method: 'POST', body: JSON.stringify({ name: 'Bilal Ahmed', email: 'bilal@example.com', phone: '0321 5555555', password: 'bilal-password-9' }) });
+  const bilal = cookieOf(r2);
+  assert.equal(await (await req('/api/me/profile', { headers: { Cookie: bilal } })).json(), null);
+
+  // sign in with the wrong and the right password
+  assert.equal((await req('/api/account/signin', { method: 'POST', body: JSON.stringify({ email: 'hira@example.com', password: 'wrong-password' }) })).status, 401);
+  const s = await req('/api/account/signin', { method: 'POST', body: JSON.stringify({ email: 'hira@example.com', password: 'a-good-password-1' }) });
+  assert.equal(s.status, 200);
+  const me = await (await req('/api/account/me', { headers: { Cookie: cookieOf(s) } })).json();
+  assert.equal(me.signedIn, true); assert.equal(me.email, 'hira@example.com'); assert.equal(me.hash, undefined);
+
+  // applications made while signed in show on her dashboard
+  await req('/api/apply', { method: 'POST', headers: { Cookie: hira }, body: JSON.stringify({ kind: 'join', fields: { name: 'Hira Khan', phone: '0300 1234567', email: 'hira@example.com' } }) });
+  assert.equal((await (await req('/api/me/applications', { headers: { Cookie: hira } })).json()).length, 1);
+  assert.equal((await (await req('/api/me/applications', { headers: { Cookie: bilal } })).json()).length, 0);
+
+  // changing the password ends old sessions
+  assert.equal((await req('/api/account/password', { method: 'POST', headers: { Cookie: hira }, body: JSON.stringify({ current: 'a-good-password-1', password: 'a-new-password-22' }) })).status, 200);
+  assert.equal((await (await req('/api/account/me', { headers: { Cookie: hira } })).json()).signedIn, false);
+});
+
+test('owner portal: only the owner password opens it; reset links and user list', async () => {
+  const { hashPassword } = await import('../src/password.js');
+  assert.equal((await req('/api/auth/owner', { method: 'POST', body: JSON.stringify({ email: 'owner@example.com', password: 'x' }) })).status, 503); // not set yet
+  await store.set('owner', 'credential', { email: 'owner@example.com', name: 'Owner', hash: await hashPassword('owner-password-123') });
+  assert.equal((await req('/api/admin/users')).status, 401);
+  assert.equal((await req('/api/auth/owner', { method: 'POST', body: JSON.stringify({ email: 'owner@example.com', password: 'nope-nope-nope' }) })).status, 401);
+  // a signed-in student is not the owner
+  const st = await req('/api/account/signin', { method: 'POST', body: JSON.stringify({ email: 'bilal@example.com', password: 'bilal-password-9' }) });
+  assert.equal((await req('/api/admin/users', { headers: { Cookie: cookieOf(st) } })).status, 401);
+  const o = await req('/api/auth/owner', { method: 'POST', body: JSON.stringify({ email: 'OWNER@example.com', password: 'owner-password-123' }) });
+  assert.equal(o.status, 200);
+  const owner = cookieOf(o);
+  const users = await (await req('/api/admin/users', { headers: { Cookie: owner } })).json();
+  assert.ok(users.some(u => u.email === 'hira@example.com' && u.applications === 1));
+  assert.ok(users.every(u => !u.hash && !u.vid));
+  // reset link: owner makes it, the user sets a new password with it, it works once
+  const bilal = users.find(u => u.email === 'bilal@example.com');
+  const { link } = await (await req(`/api/admin/users/${bilal.id}/reset-link`, { method: 'POST', headers: { Cookie: owner } })).json();
+  assert.match(link, /\/my-career#reset-/);
+  const token = link.split('#reset-')[1];
+  assert.equal((await req('/api/account/reset', { method: 'POST', body: JSON.stringify({ token, password: 'bilal-new-pass-77' }) })).status, 200);
+  assert.equal((await req('/api/account/reset', { method: 'POST', body: JSON.stringify({ token, password: 'bilal-new-pass-88' }) })).status, 400);
+  assert.equal((await req('/api/account/signin', { method: 'POST', body: JSON.stringify({ email: 'bilal@example.com', password: 'bilal-new-pass-77' }) })).status, 200);
+  // page views are counted and the owner sees them
+  await req('/api/track', { method: 'POST', headers: { 'X-Visitor-Id': VID }, body: JSON.stringify({ path: '/students' }) });
+  const tr = await (await req('/api/admin/traffic', { headers: { Cookie: owner } })).json();
+  assert.ok(tr.days.at(-1).views >= 1 && tr.pages.some(([p]) => p === '/students'));
+  assert.equal(tr.accounts, 2);
+  // the owner can delete an account
+  assert.equal((await req(`/api/admin/users/${bilal.id}`, { method: 'DELETE', headers: { Cookie: owner } })).status, 204);
+  assert.equal((await req('/api/account/signin', { method: 'POST', body: JSON.stringify({ email: 'bilal@example.com', password: 'bilal-new-pass-77' }) })).status, 401);
+});
+
+test('sign-in is locked after too many wrong passwords', async () => {
+  for (let i = 0; i < 5; i++) await req('/api/account/signin', { method: 'POST', body: JSON.stringify({ email: 'hira@example.com', password: 'guess-' + i }) });
+  const r = await req('/api/account/signin', { method: 'POST', body: JSON.stringify({ email: 'hira@example.com', password: 'a-new-password-22' }) });
+  assert.equal(r.status, 429);
 });

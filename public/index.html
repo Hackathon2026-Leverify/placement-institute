@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/agent.css">
 <link rel="stylesheet" href="/copilot.css">
 <link rel="stylesheet" href="/extras.css">
+<link rel="stylesheet" href="/account.css">
 <link rel="stylesheet" href="/theme-a.css">
 </head>
 <body>
@@ -23,6 +24,7 @@
   <div class="links" id="links">
     <a href="/students" data-nav="students">Students</a><a href="/recruiters" data-nav="companies">Recruiters</a><a href="/universities" data-nav="universities">Universities</a><a href="/jobs" data-nav="jobs">Jobs</a><a href="/about" data-nav="about">About</a><a href="/my-career" data-nav="me">My career</a>
   </div>
+  <a class="acct-btn" id="acctBtn" href="/my-career">Sign in</a>
   <a class="btn sm apply" href="/apply" data-tab="join" data-nav="contact">Apply now</a>
 </div></nav>
 
@@ -334,6 +336,8 @@
   <div class="ph-art stairs" data-stairs="mini" aria-hidden="true"></div>
 </div></header>
 <section class="dk me-sec"><div class="wrap">
+  <div id="meAcct"></div>
+  <div id="meGate"></div>
   <div id="meApp"></div>
   <h2 class="tools-h">Tools</h2>
   <div class="cp-tiles">
@@ -355,8 +359,7 @@
     <div><b>Partners</b><ul><li><a href="/recruiters">For recruiters</a></li><li><a href="/universities">For universities</a></li><li><a href="/about">About us</a></li></ul></div>
     <div><b>Contact</b><div id="contactFoot"></div><ul><li><a href="/apply">Send us a message</a></li></ul></div>
   </div>
-  <p class="small" style="margin-top:10px"><a href="/admin" rel="nofollow">Team login</a></p>
-  <div class="row foot-admin" hidden><a class="btn sm ghost" href="/admin">Admin dashboard</a><button class="sm ghost" data-act="admin">Manage site</button><button class="sm ghost adm" data-act="contact">Edit contact details</button><a class="btn sm ghost adm" href="/ops.html">Open Ops Bot</a></div>
+  <div class="row foot-admin" hidden><button class="sm ghost" data-act="admin">Manage site</button><button class="sm ghost adm" data-act="contact">Edit contact details</button><a class="btn sm ghost adm" href="/ops.html">Open Ops Bot</a></div>
 </div></footer>
 
 <dialog id="dlg"></dialog>
@@ -368,6 +371,7 @@
 <script src="/app.js"></script>
 <script src="/agent.js"></script>
 <script src="/copilot.js"></script>
+<script src="/account.js"></script>
 <script src="/extras.js"></script>
 <!--theme-js-->
 </body>

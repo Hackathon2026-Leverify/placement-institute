@@ -7,7 +7,8 @@ The career readiness and placement website, with the same design and features as
 | Website | `public/`: the original pages, motion design, assistant and career copilot |
 | Server | Node.js 22 + Express 5 (`server.js`): serves the site and the API |
 | Database | **Firestore** (Native mode). Chosen over Cloud SQL because the data is small JSON documents, it needs no server, has a free tier and scales to zero with Cloud Run |
-| Team login | Google sign-in (Google Identity Services). Only emails in `TEAM_EMAILS` (or the `TEAM_DOMAIN`) can manage the site |
+| Owner login | Email + password set by the owner with `npm run owner-password` (scrypt hash in the database, 5 wrong tries lock it for 15 minutes). Google sign-in for `TEAM_EMAILS` is optional |
+| Student accounts | Sign up / sign in with email, phone and password; each account has its own private career dashboard |
 | AI assistant | Claude API (`claude-opus-5-6`) through `/api/ai`. The key stays on the server; each visitor is rate limited |
 | Secrets | Env vars locally (`.env`), Google Secret Manager on Cloud Run |
 
@@ -33,15 +34,25 @@ The career readiness and placement website, with the same design and features as
 | `GET/PUT /api/me/requests` | visitor | The visitor's own handover requests |
 | `GET/PUT/DELETE /api/me/profile` | visitor | The visitor's private career profile |
 | `POST /api/ai` | visitor | One Claude step for the assistant (rate limited) |
-| `GET /api/auth/config`, `GET /api/auth/me`, `POST /api/auth/google`, `POST /api/auth/logout` | | Team sign-in |
+| `GET /api/auth/config`, `GET /api/auth/me`, `POST /api/auth/owner`, `POST /api/auth/google`, `POST /api/auth/logout` | | Owner sign-in |
+| `POST /api/account/signup`, `/signin`, `/signout`, `/password`, `/reset`; `GET/PUT/DELETE /api/account` | everyone / account | Student accounts |
+| `GET /api/admin/users`, `POST /api/admin/users/:id/reset-link`, `DELETE /api/admin/users/:id` | owner | Accounts list, password reset links, delete |
+| `POST /api/track`, `GET /api/admin/traffic` | everyone / owner | Page views (no cookies, no third parties) |
 
-"Visitor" endpoints are keyed by an anonymous random id kept in the visitor's browser (header `X-Visitor-Id`). Reading the public site and talking to the assistant need no login, so the public can use them; every endpoint that changes site content, or reads the team inbox, requires team sign-in.
+"Visitor" endpoints use the signed-in account's private id; for someone not signed in they fall back to an anonymous random id kept in the browser (header `X-Visitor-Id`). When a visitor creates an account, what they saved before moves into it. Reading the public site and talking to the assistant need no login, so the public can use them; every endpoint that changes site content, or reads the team inbox, requires team sign-in.
 
 ## Dashboards
 
-**Admin dashboard: `/admin`** (team sign-in). Overview with numbers, to-do list, 14-day trend, pipelines, batches and activity; student applications, company requests and university requests, each with a status pipeline, batch, "handled by", notes, history, email templates and Excel export; the assistant inbox; learners using the career dashboard; the talent pool; batches, jobs, partner companies, success stories and trainers; website settings (fee, next start, schedule, email, address) that replace the placeholders on the site; and an activity log. The team contacts people by email only.
+**Live on Netlify.**
+- Website: https://placement-institute-pk.netlify.app. The API runs as a Netlify Function (`netlify/functions/api.mjs`, the same Express app) with Netlify Blobs (store `pi-data`) as the database. Function settings: `SESSION_SECRET`, `ALLOWED_ORIGINS`, `SITE_URL`.
+- Admin portal: https://placement-institute-admin.netlify.app, a separate Netlify site (`dist/admin-portal`) that forwards `/api/*` to the website. It is behind Netlify Team protection, and then the owner password.
+- Build: `node scripts/build-site.mjs c --public --live`. Deploy: `netlify deploy --prod --dir dist/site --functions netlify/functions --no-build`, then `netlify deploy --prod --dir dist/admin-portal --site placement-institute-admin --no-build`.
+- Owner password: `npm run owner-password` (needs the Netlify CLI, logged in, in this folder). Run it again any time to change it.
+- Forgotten student password: in the admin portal, Accounts, Reset link, then email the link to the student.
 
-**Student dashboard: `/my-career`**. Readiness score and skills, applications with live status (set by the team), next steps, 8-week plan, matching and saved jobs, documents (CV builder), profile, interview practice, talent pool, download or clear my data.
+**Admin dashboard** (owner sign-in). Overview with numbers, to-do list, 14-day trend, pipelines, batches and activity; student applications, company requests and university requests, each with a status pipeline, batch, "handled by", notes, history, email templates and Excel export; the assistant inbox; learners using the career dashboard; the talent pool; batches, jobs, partner companies, success stories and trainers; website settings (fee, next start, schedule, email, address) that replace the placeholders on the site; and an activity log. The team contacts people by email only.
+
+**Student dashboard: `/my-career`** (sign up or sign in; "Sign in" is in the header). Readiness score and skills, applications with live status (set by the team), next steps, 8-week plan, matching and saved jobs, documents (CV builder), profile, interview practice, talent pool, download or clear my data.
 
 **Static site (Netlify).** `npm run build:site` makes `dist/version-*`. A static host has no server, so the build adds `demo-api.js`: it answers the `/api` calls in each visitor's own browser with the same rules as the server (`public/pi-core.js`), so both dashboards work and are labelled as a preview. Applications are also sent to Netlify Forms, so they reach the team. Shared data (applications visible to the whole team, jobs you publish from the dashboard) needs the Cloud Run server.
 

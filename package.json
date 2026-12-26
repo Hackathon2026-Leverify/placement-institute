@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "placement-institute",
   "version": "1.0.0",
   "private": true,
@@ -13,12 +13,15 @@
     "dev": "node --env-file-if-exists=.env --watch server.js",
     "seed": "node --env-file-if-exists=.env scripts/seed.js",
     "test": "node --test test/api.test.js",
-    "build:site": "node scripts/build-site.mjs"
+    "build:site": "node scripts/build-site.mjs",
+    "owner-password": "node scripts/set-owner-password.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@google-cloud/firestore": "^9.4.1",
+    "@netlify/blobs": "^11.1.15",
     "express": "^5.3.0",
-    "google-auth-library": "^11.4.1"
+    "google-auth-library": "^11.4.1",
+    "serverless-http": "^4.0.0"
   }
 }

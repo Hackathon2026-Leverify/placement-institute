@@ -140,18 +140,21 @@
     const defs = tools.map(t => ({ name: t.name, description: t.description || '', input_schema: t.inputSchema || { type: 'object', properties: {} } }));
     opts.onText && opts.onText({ text: 'Thinking...', delta: '' });
     let text = '';
+    const sources = [];
     for (let step = 0; step < 10; step++) {
       if (opts.signal && opts.signal.aborted) throw Object.assign(new Error('Aborted'), { name: 'AbortError', text });
       let r;
       try {
-        r = await api('/api/ai', { method: 'POST', body: JSON.stringify({ messages, tools: defs, effort: opts.modelTier === 'quick' ? 'low' : 'medium' }), signal: opts.signal });
+        r = await api('/api/ai', { method: 'POST', body: JSON.stringify({ messages, tools: defs, web: opts.web ?? defs.length > 0, effort: opts.modelTier === 'quick' ? 'low' : opts.modelTier === 'deep' ? 'high' : 'medium' }), signal: opts.signal });
       } catch (e) {
         if (e.name === 'AbortError') throw Object.assign(e, { text });
         throw { code: e.status === 429 ? 'rate_limited' : e.code === 'unavailable' ? 'unavailable' : 'failed', message: e.message, text };
       }
       const blocks = r.content || [];
+      for (const b of blocks) for (const c of b.citations || []) if (c.url && /^https:\/\//.test(c.url) && !sources.some(s => s.url === c.url)) sources.push({ url: c.url, title: c.title || c.url });
       const said = blocks.filter(b => b.type === 'text').map(b => b.text).join('');
       if (said) { text = text ? text + '\n\n' + said : said; opts.onText && opts.onText({ text, delta: said }); }
+      if (r.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: blocks }); continue; } // long web search: resume the same turn
       if (r.stop_reason !== 'tool_use') break;
       messages.push({ role: 'assistant', content: blocks }); // thinking/fallback blocks go back unchanged
       const results = [];
@@ -167,7 +170,8 @@
       }
       messages.push({ role: 'user', content: results });
     }
-    return { text, truncated: false };
+    if (sources.length) { text += '\n\nSources:\n' + sources.slice(0, 5).map(s => `- [${s.title.replace(/[\[\]]/g, '')}](${s.url})`).join('\n'); opts.onText && opts.onText({ text, delta: '' }); }
+    return { text, truncated: false, sources };
   }
   sample.json = async (input, opts = {}) => {
     const ask = typeof input === 'string' ? input + '\n\nReply with only valid JSON, no other text.' : input;
@@ -176,7 +180,7 @@
     if (!m) throw { code: 'failed', message: 'No JSON in reply' };
     return JSON.parse(m[0]);
   };
-  sample.limits = async () => ({ images: false, webSearch: false });
+  sample.limits = async () => ({ images: false, webSearch: true });
 
   /* ---------- speech out (browser voice) ---------- */
   const tts = 'speechSynthesis' in window ? (() => {

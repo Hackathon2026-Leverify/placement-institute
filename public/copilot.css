@@ -168,3 +168,6 @@ body.cp-lock{overflow:hidden}
 .cp-prof-dl dt{opacity:.65}.cp-prof-dl dd{margin:0;word-break:break-word}
 .cp-fit .linkish{margin-left:auto;font-size:14px;white-space:nowrap}
 .cp-prof label{display:block}.cp-prof .xk-full{grid-column:1/-1}
+.cp-verdict{font-weight:700;margin:0 0 8px}
+.cp-grade details{margin:8px 0}.cp-grade summary{cursor:pointer;font-weight:700;color:var(--orange)}
+.cp-grade details p,.cp-grade details li{margin:6px 0;line-height:1.55}.cp-listen ul{padding-left:20px;margin:6px 0}

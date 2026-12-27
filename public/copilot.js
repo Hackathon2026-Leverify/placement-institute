@@ -229,39 +229,72 @@ async function say(t){
   if(!tts||!voiceOn){return}
   try{orb?.classList.add('talk');await tts.speak(String(t).slice(0,1900))}catch(e){}finally{orb?.classList.remove('talk')}
 }
-/* Practice without AI: a question bank by field and a checklist score, used when the AI can't be reached. */
-const QB={
-  common:['Tell me about yourself and why you applied for this role.','Why do you want to work in this field?','What is your biggest strength, and one thing you are working to improve?','Where do you see yourself in three years?'],
-  behaviour:['Tell me about a time you made a mistake. What did you do about it?','Describe a time you worked in a team that disagreed. How did you handle it?','Tell me about a time you had too much to do before a deadline. What did you do?'],
-  cs:{re:/comput|software|develop|program|web|\bit\b|data|\bai\b|cyber|\bqa\b|tester|network/i,q:['Walk me through a project you built. What was the hardest part?','How do you find and fix a bug you cannot reproduce?','How would you explain what an API is to someone who is not technical?','How do you keep your code easy for a team to read?']},
-  finance:{re:/account|financ|audit|bank|tax|acca|\bca\b|book|payroll|econom/i,q:['How would you reconcile a bank statement that does not match the ledger?','Which Excel functions do you use most, and for what?','Explain the difference between profit and cash flow.','Your manager asks you to post an entry you think is wrong. What do you do?']},
-  business:{re:/bba|mba|business|market|sales|manag|commerce|\bhr\b|human res|supply|retail|customer/i,q:['A customer says our product is too expensive. How do you respond?','You have Rs 50,000 for a small campaign. Where would you spend it, and why?','Which numbers would you track to know a business is doing well?','How would you handle a customer complaint that was our fault?']},
-  engineering:{re:/engineer|civil|mechan|electric|chemical|site|textile|construct|quality/i,q:['How would you check a drawing before work starts on site?','What would you do if you saw an unsafe practice on site?','Describe a technical problem where your first solution did not work.','How do you plan work so it finishes on time and on budget?']},
-  health:{re:/nurs|pharm|medic|health|physio|nutrition|mbbs|dpt|\blab|hospital|clinic/i,q:['How do you hand over a patient at the end of a shift?','A family member is upset and shouting at you. What do you do?','How do you keep records accurate when the ward is busy?','What would you do if you noticed a colleague made a medication error?']},
-  people:{re:/english|media|journal|content|writ|design|psych|social|teach|educat|language|law|llb|politic|arts?\b/i,q:['How would you explain a difficult idea to a beginner?','How do you plan a piece of writing or a lesson for a specific audience?','How do you react when someone criticises your work?','Tell me about something you wrote, made or presented that you are proud of.']},
-  other:['Which skills from your studies fit this role best?','Tell me about a problem you solved. What did you do first?','How would you learn the tools this job uses in your first month?']
-};
-function bankQuestions(role){
-  const k=['cs','finance','business','engineering','health','people'].find(f=>QB[f].re.test(role+' '+(me.about.field||'')+' '+(me.about.degree||'')));
-  const field=k?QB[k].q:QB.other,pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
-  return [QB.common[0],...pick(QB.common.slice(1),1),...pick(field,3),...pick(QB.behaviour,1)];
+/* Interview bank (interview-bank.js): questions in the style top global employers use, each with what
+   recruiters listen for, the signals that earn marks, and an example of a top answer. Used to score without AI,
+   and to steer the AI interviewer when it is available. */
+const IV=()=>window.GN_IV;
+const SEEN_K='gn-iv-seen';
+const seenQs=()=>{try{return JSON.parse(localStorage.getItem(SEEN_K)||'[]')}catch(e){return []}};
+const fill=(s,role)=>String(s||'').replace(/\{role\}/g,role||'this');
+function ivField(role){
+  const B=IV(),hay=role+' '+(me.about.field||'')+' '+(me.about.degree||'');
+  const k=Object.keys(B.fields).find(f=>B.fields[f].re.test(role))||Object.keys(B.fields).find(f=>B.fields[f].re.test(hay));
+  return k?B.fields[k]:null;
 }
-function checkAnswer(q,ans){
-  const words=ans.trim().split(/\s+/).filter(Boolean).length,story=/time you|describe a|tell me about a|walk me through|what would you do|how do you|how would you/i.test(q);
-  const checks=[
-    ['detail',words>=40,'You gave enough detail.','Say more: aim for 40 to 120 words, about one minute out loud.'],
-    ['example',/\b(when|during|in my|at my|last (year|semester|month|week)|project|internship|job|once|for example|for instance)\b|\d/i.test(ans),'You used a real example.','Use one real example from your studies, a project, an internship or a job.'],
-    ['action',/\bI (also |then |first |personally )?(built|led|made|designed|organi[sz]ed|created|wrote|solved|fixed|asked|called|checked|planned|managed|decided|spoke|explained|started|helped|analy[sz]ed|tested|presented|took|found|set|ran|compared|listened|suggested|changed|prepared|shared|collected|taught|would|will|reviewed|learned|learnt|handled|worked|stayed|followed|reported|kept|used)\b/i.test(ans),'You said clearly what you did yourself.','Say what you did yourself: "I checked…", "I called…", "I would…", not only "we".'],
-    ['result',/\b(as a result|in the end|finally|result|which meant|so that|increased|reduced|saved|improved|passed|won|delivered|finished|accepted|agreed|learned|learnt|because)\b|\d+ ?%/i.test(ans),'You explained the result or the reason.','End with the result or the reason: what changed, what you learned, or why it matters for this job.']
-  ];
-  if(words<8)return {score:1,good:'You made a start.',improve:'That answer is very short. Answer in full sentences, as you would out loud.',better:guide(story)};
-  const met=checks.filter(c=>c[1]),miss=checks.filter(c=>!c[1]);
-  const score=Math.min(10,2+met.length*2+(words>=25&&!checks[0][1]?1:0));
-  return {score,good:met.length?met.map(c=>c[2]).slice(0,2).join(' '):'You answered the question directly.',improve:miss.length?miss.map(c=>c[3]).slice(0,2).join(' '):'Strong answer. Practise saying it out loud in under two minutes.',better:guide(story)};
+function bankItems(role){
+  const B=IV();if(!B)return [];
+  const seen=seenQs(),shuffle=a=>[...a].sort(()=>Math.random()-.5);
+  const pick=(list,n)=>{const fresh=shuffle(list.filter(x=>!seen.includes(x.q))),old=shuffle(list.filter(x=>seen.includes(x.q)));return [...fresh,...old].slice(0,n)};
+  const field=ivField(role),tech=field?[...pick(field.list,2)]:pick(B.general,2);
+  const items=[B.intro,...pick(B.motivation,1),...tech,...pick(B.behaviour,2)];
+  return items.map(x=>({...x,q:fill(x.q,role),model:fill(x.model,role),s:x.s.map(r=>[r[0],r[1],fill(r[2],role)])}));
 }
-const guide=story=>story
-  ?'Build it in four parts. Situation: where you were and what was happening (one sentence). Task: what needed to be done. Action: two or three things YOU did, using "I". Result: what happened, with a number if you can, and what you learned.'
-  :'Build it in three parts. Point: answer the question in one clear sentence. Example: one real example from your studies, project or work. Link: why that makes you right for this job.';
+function markSeen(items){try{const s=[...items.map(x=>x.q),...seenQs()].filter((v,i,a)=>a.indexOf(v)===i).slice(0,40);localStorage.setItem(SEEN_K,JSON.stringify(s))}catch(e){}}
+const bankQuestions=role=>bankItems(role).map(x=>x.q);
+/* An item for a question the bank does not have (for example one the AI wrote). */
+function genericItem(q){
+  const story=/time (you|when)|describe a|tell me about a|give (me )?an example|walk me through/i.test(q);
+  return story?{type:'story',comp:'Behavioural evidence',q,why:'Recruiters at top companies judge behavioural answers on one specific, real example and what YOU did.',
+    expect:['One specific situation, briefly set up','Two or three actions you took personally, with your reasoning','A measurable result and what you learned'],
+    s:[[/\b(when|during|in my|at my|last (year|semester|month)|internship|project)\b/i,'You anchored the answer in a real situation.','Anchor it in one specific situation: where, when, what was at stake.'],
+       [/\b(i (decided|took|led|built|asked|called|analy[sz]ed|organi[sz]ed|set up|changed|suggested|created|checked))\b/i,'You described what you did personally.','Say what YOU did, step by step, with "I", not only "we".'],
+       [/\b(result|as a result|in the end|increased|reduced|saved|improved|learned|learnt|since then)\b|\d/i,'You closed with a result and a lesson.','Close with the result (a number if you can) and what you learned.']],model:''}
+   :{type:'technical',comp:'Role knowledge',q,why:'Recruiters check that you can structure an answer and back it with real knowledge or experience.',
+    expect:['A direct answer in your first sentence','A clear structure: steps, factors or examples','Evidence from your studies, projects or work'],
+    s:[[/\b(first|then|next|finally|step|because|so that)\b/i,'You structured your answer.','Structure it: "First..., then..., finally...".'],
+       [/\b(for example|for instance|in my|during|project|internship|course)\b/i,'You backed your answer with an example.','Back it with an example from your studies, a project or work.'],
+       [/\b(result|which means|this (helps|matters|reduces|improves)|so the|impact|risk)\b/i,'You explained why it matters.','Explain why it matters: the impact on the customer, team or business.']],model:''};
+}
+const BUZZ=/\b(hard.?working|passionate|team player|quick learner|go.?getter|perfectionist|think outside the box|result.?oriented|self.?motivated|dynamic|dedicated)\b/gi;
+const FILLER=/\b(um+|uh+|like,|you know|basically|actually|kind of|sort of)\b/gi;
+function verdict(sc){return sc>=8?'Strong: this would impress a top recruiter.':sc>=6?'Promising: close to the bar, needs sharper evidence.':sc>=4?'Below the bar at top companies: key points recruiters listen for are missing.':'Not yet: rebuild it with the example answer as your guide.'}
+/* Score an answer against what recruiters at leading employers listen for, specific to the question. */
+function checkAnswer(item,ans){
+  const text=ans.trim(),words=text.split(/\s+/).filter(Boolean).length;
+  const better=item.model||'',listen=item.expect||[];
+  if(words<8)return {score:1,good:'You made a start.',improve:'That answer is far too short for a real interview. Aim for 90 seconds out loud: about 150 to 250 words.',better,listen,verdict:verdict(1)};
+  const sig=(item.s||[]).map(([re,ok,miss])=>({hit:re.test(text),ok,miss}));
+  const hits=sig.filter(x=>x.hit),misses=sig.filter(x=>!x.hit);
+  const own=/\bI\b/.test(text)&&(text.match(/\bI\b/g)||[]).length>=(text.match(/\bwe\b/gi)||[]).length/2;
+  const numbers=/\d|percent|\b(half|double|twice|three times)\b/i.test(text);
+  const buzz=(text.match(BUZZ)||[]).length,filler=(text.match(FILLER)||[]).length;
+  const bad=item.bad&&item.bad[0].test(text)?item.bad[1]:'';
+  const goodLen=words>=70&&words<=300,tooLong=words>300;
+  let score=hits.length*2+(goodLen?1:0)+(own?1:0)+(numbers?1:0)+(buzz||filler>2?0:1);
+  if(bad)score-=2;
+  if(buzz&&!numbers)score-=1;
+  if(words<40)score=Math.min(score,3);else if(words<70)score=Math.min(score,6);
+  score=Math.max(1,Math.min(10,score));
+  const good=[...hits.map(x=>x.ok),numbers?'You used numbers, which makes your claims believable.':'',own?'You owned your actions with "I".':''].filter(Boolean).slice(0,3);
+  const fix=[bad,...misses.map(x=>x.miss),
+    words<70?'Go deeper: a strong answer takes about 90 seconds (150 to 250 words).':'',
+    tooLong?'Tighten it: top recruiters lose attention after about two minutes. Cut background and keep your actions and result.':'',
+    !numbers&&item.type!=='pitch'?'Add a number: a percentage, an amount, a count or a time saved.':'',
+    !own?'Say "I" for your own actions: recruiters need to know what YOU did, not only the team.':'',
+    buzz?'Replace adjectives like "hard-working" or "passionate" with evidence: recruiters ignore claims they cannot check.':'',
+    filler>2?'Cut filler words ("basically", "you know"): practise until the answer flows.':''].filter(Boolean).slice(0,3);
+  return {score,good:good.join(' ')||'You answered the question directly.',improve:fix.join(' ')||'Excellent. Now practise saying it out loud in under two minutes without notes.',better,listen,verdict:verdict(score)};
+}
 async function askAI(prompt){
   if(R.offline)throw 0;
   const s=await AG.sample();if(!s)throw 0;
@@ -269,8 +302,9 @@ async function askAI(prompt){
   catch(e){R.offline=true;throw e}
 }
 function room(init){
-  R={role:init?.role||'',questions:init?.questions||[],i:0,answers:[],busy:false,listening:false,offline:false};
+  R={role:init?.role||'',questions:init?.questions||[],items:[],i:0,answers:[],busy:false,listening:false,offline:false};
   if(!R.questions.length)return roomStart();
+  R.items=R.questions.map(q=>genericItem(String(q)));
   roomQ();
 }
 function shell(inner){
@@ -281,21 +315,23 @@ function shell(inner){
 function roomStart(){
   overlay('roomv',shell(`<div class="cp-q"><p class="eyebrow">Set up</p><h3>Which job are you practising for?</h3>
    <form class="cp-setup"><input name="role" required placeholder="e.g. Junior accountant, Site engineer, Staff nurse" value="${esc(R.role||me.about.target_role||'')}" data-focus><button class="btn">Start interview</button></form>
-   <p class="small">6 questions. Answer by typing${dict?' or speaking':''}. Each answer gets a score out of 10 and a stronger version.</p></div>`));
+   <p class="small">6 questions in the style top global employers use: your pitch, motivation, role skills and behavioural competencies. Answer by typing${dict?' or speaking':''}. Each answer is scored out of 10 against what top recruiters listen for, with an example of a top answer.</p></div>`));
 }
 async function roomGen(role){
   R.role=role;
   overlay('roomv',shell(`<div class="cp-q"><p class="eyebrow">Preparing</p><h3>Writing questions for ${esc(role)}…</h3><p class="ag-typing"><i></i><i></i><i></i></p></div>`));
   try{
-    const v=await askAI(`Write 6 interview questions for an entry-level "${role}" role in Pakistan: 2 common, 3 role-specific, 1 behavioural. The candidate: ${JSON.stringify(me.about).slice(0,600)}. Return JSON {"questions":["..."]} only.`);
-    R.questions=(v?.questions||[]).slice(0,8).map(String);if(!R.questions.length)throw 0;
-  }catch(e){R.offline=true;R.questions=bankQuestions(role)}
+    const v=await askAI(`You are a senior recruiter who hires graduates for leading global employers (top tech, consulting, FMCG, banking and Big Four firms) and for strong Pakistani companies. Write 6 interview questions for a graduate or entry-level "${role}" candidate, at the standard those employers use today. Order: 1) "Tell me about yourself" or a close variant; 2) one motivation question (why this role or company); 3-4) two role-specific technical, case or scenario questions that test real job knowledge for ${role}; 5-6) two behavioural competency questions on different competencies (for example ownership, problem solving, influence, learning from failure, disagreeing and committing, integrity, customer focus, prioritising under pressure). Make them specific and probing, not generic; avoid clichés like "What is your greatest weakness?". Tailor them to this candidate where useful: ${JSON.stringify(me.about).slice(0,600)}. Return JSON only: {"questions":[{"q":"the question","competency":"2-4 words","why":"why recruiters ask it, one sentence","looksFor":["what a top answer contains","...","..."]}]}`);
+    const qs=(v?.questions||[]).slice(0,8).filter(x=>x&&(x.q||typeof x==='string'));if(qs.length<4)throw 0;
+    R.items=qs.map(x=>typeof x==='string'?genericItem(x):{...genericItem(String(x.q)),comp:String(x.competency||'Interview skill'),why:String(x.why||''),expect:(x.looksFor||[]).map(String).slice(0,4)});
+  }catch(e){R.offline=true;R.items=bankItems(role);if(!R.items.length)R.items=['Tell me about yourself.','Why do you want this role?','Tell me about a problem you solved.'].map(genericItem)}
+  R.questions=R.items.map(x=>x.q);markSeen(R.items);
   roomQ();
 }
 function roomQ(){
   const q=R.questions[R.i],n=R.questions.length;
   overlay('roomv',shell(`<div class="cp-q"><div class="cp-steps">${R.questions.map((_,k)=>`<i class="${k<R.i?'done':k===R.i?'on':''}"></i>`).join('')}</div>
-   <p class="eyebrow">Question ${R.i+1} of ${n}</p><h3 class="cp-ask">${esc(q)}</h3>
+   <p class="eyebrow">Question ${R.i+1} of ${n}${R.items[R.i]?.comp?' · '+esc(R.items[R.i].comp):''}</p><h3 class="cp-ask">${esc(q)}</h3>
    <form class="cp-ans"><textarea rows="5" placeholder="Your answer…" data-focus></textarea>
    <div class="row">${dict?'<button type="button" class="ghost cp-mic" data-cp="mic">🎙 Speak</button>':''}<button class="btn">Submit answer</button><button type="button" class="ghost" data-cp="skip">Skip</button></div></form><div class="cp-fb"></div></div>`));
   say(`Question ${R.i+1}. ${q}`);
@@ -304,14 +340,19 @@ async function grade(ans){
   const q=R.questions[R.i],fb=ov.querySelector('.cp-fb'),form=ov.querySelector('.cp-ans');
   form.querySelectorAll('button,textarea').forEach(e=>e.disabled=true);
   fb.innerHTML='<p class="ag-typing"><i></i><i></i><i></i></p>';
+  const item=R.items[R.i]||genericItem(q);
   let v,ai=true;
-  try{v=await askAI(`You are a fair, encouraging interviewer for an entry-level "${R.role}" role. Question: "${q}". Candidate's answer: "${ans.slice(0,2500)}". Reply in the language of the answer (English if unclear). Return JSON only: {"score":0-10 integer,"good":"one sentence","improve":"one or two sentences","better":"a stronger sample answer in 60-90 words"}.`)}
-  catch(e){v=checkAnswer(q,ans);ai=false}
+  try{v=await askAI(`You are a senior recruiter at a leading global employer, interviewing a graduate for a "${R.role}" role. Grade against the bar that top companies (leading tech, consulting, FMCG, banking and Big Four firms) set for graduate hires: honest, specific and demanding, but kind. Question: "${q}". Competency tested: ${item.comp}. A top answer contains: ${(item.expect||[]).join('; ')}. Candidate's answer: "${ans.slice(0,3000)}".
+Scoring: 9-10 = would clearly pass at a top company; 7-8 = good, minor gaps; 5-6 = average, missing evidence or structure; 3-4 = vague or generic, no personal example or result; 1-2 = off-topic or a few words. Penalise buzzwords without evidence, "we" with no personal role, no measurable result, and blaming others.
+Reply in English. Return JSON only: {"score":integer 0-10,"verdict":"one line: how a top recruiter would see this answer","good":"what worked, quoting the candidate's own words, 1-2 sentences","improve":"the two most important, specific fixes, 2-3 sentences","listen":["what the recruiter was listening for","...","..."],"better":"a model answer of 130-180 words written for THIS candidate, reusing their real story and details where possible (STAR for behavioural questions), clearly better than theirs"}`)}
+  catch(e){v=checkAnswer(item,ans);ai=false}
   const sc=Math.max(0,Math.min(10,Math.round(+v.score||0)));
-  R.answers.push({q,score:sc});
-  fb.innerHTML=`<div class="cp-grade"><b class="big" style="--f:${sc*10}">${sc}<small>/10</small></b><div><p><b>Good:</b> ${esc(v.good||'')}</p><p><b>Improve:</b> ${esc(v.improve||'')}</p><details><summary>${ai?'See a stronger answer':'How to build a stronger answer'}</summary><p>${esc(v.better||'')}</p></details>${ai?'':'<p class="small">Practice score from a checklist: detail, a real example, what you did, and the result. Your trainer gives full feedback in class.</p>'}</div></div><div class="row"><button class="btn" data-cp="next" data-focus>${R.i+1<R.questions.length?'Next question':'See my result'}</button></div>`;
+  R.answers.push({q,score:sc,comp:item.comp||''});
+  const listen=(Array.isArray(v.listen)&&v.listen.length?v.listen:item.expect||[]).slice(0,4).map(String);
+  const model=String(v.better||item.model||'');
+  fb.innerHTML=`<div class="cp-grade"><b class="big" style="--f:${sc*10}">${sc}<small>/10</small></b><div><p class="cp-verdict">${esc(v.verdict||verdict(sc))}</p><p><b>What worked:</b> ${esc(v.good||'')}</p><p><b>To reach the top bar:</b> ${esc(v.improve||'')}</p>${listen.length?`<details class="cp-listen"><summary>What top recruiters listen for</summary>${item.why&&!ai?`<p class="small">${esc(item.why)}</p>`:''}<ul>${listen.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}<details${sc<7?' open':''}><summary>${model?(ai?'A top answer, built from your story':'Example of a top answer'):'How to build a top answer'}</summary><p>${esc(model||'Situation: one sentence on where you were and what was at stake. Task: what needed to happen. Action: two or three things YOU did and why. Result: what changed, with a number, and what you learned.')}</p>${model&&!ai?'<p class="small">Use its structure and level of detail, not its words: tell your own true story.</p>':''}</details>${ai?'':'<p class="small">Scored offline against the signals recruiters at leading employers look for in this question. With live AI, the feedback and the model answer are written for your exact answer.</p>'}</div></div><div class="row"><button class="btn" data-cp="next" data-focus>${R.i+1<R.questions.length?'Next question':'See my result'}</button></div>`;
   fb.querySelector('[data-cp=next]').focus();
-  say(`${sc} out of 10. ${v.good||''} ${v.improve||''}`);
+  say(`${sc} out of 10. ${v.verdict||verdict(sc)} ${v.improve||''}`);
 }
 function roomEnd(){
   stopTalk();
@@ -321,7 +362,10 @@ function roomEnd(){
   const avg=Math.round(sc.reduce((a,b)=>a+b.score,0)/sc.length*10)/10;
   me.interviews.unshift({id:uid('i'),role:R.role,date:Date.now(),avg,answers:R.answers});me.interviews=me.interviews.slice(0,20);
   me.scores.interview=clamp(me.scores.interview==null?avg*10:(me.scores.interview+avg*10)/2);save();
+  const done=R.answers.filter(a=>a.score!=null).sort((x,y)=>y.score-x.score),best=done[0],worst=done[done.length-1];
   overlay('roomv',shell(`<div class="cp-q"><p class="eyebrow">Result</p><h3>You scored ${avg}/10 across ${sc.length} answers</h3>
+   <p class="cp-verdict">${esc(verdict(Math.round(avg)))}</p>
+   ${best&&worst&&best!==worst?`<p class="small"><b>Strongest:</b> ${esc(best.comp||best.q)} (${best.score}/10). <b>Practise next:</b> ${esc(worst.comp||worst.q)} (${worst.score}/10): rewrite that answer using the example structure, say it out loud three times, then try a new interview.</p>`:''}
    <ol class="cp-res">${R.answers.map(a=>`<li><b>${a.score==null?'skipped':a.score+'/10'}</b> ${esc(a.q)}</li>`).join('')}</ol>
    <div class="row"><button class="btn" data-cp="room">Practise again</button><button class="ghost" data-cp="gome">Open my dashboard</button></div></div>`));
   say(`Well done. Your average is ${avg} out of 10.`);

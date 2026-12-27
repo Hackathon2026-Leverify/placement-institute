@@ -42,12 +42,14 @@ export function aiRoutes(app, visitorId) {
     if (!Array.isArray(messages) || !messages.length || messages.length > 80 || messages[0]?.role !== 'user')
       return res.status(400).json({ error: 'Bad messages' });
     const tools = cleanTools(req.body?.tools);
+    // Live web search for the chat, so answers about the job market, salaries and companies are current
+    if (req.body?.web === true) tools.push({ type: 'web_search_20260318', name: 'web_search', max_uses: 4, response_inclusion: 'excluded', user_location: { type: 'approximate', country: 'PK', timezone: 'Asia/Karachi' } });
 
     try {
       // Server-side fallback: if the model declines, the API retries on a suitable fallback model in the same call.
       const r = await client.beta.messages.create({
         model: config.claudeModel,
-        max_tokens: 16000,
+        max_tokens: 16000, // the function may run up to 60 s on Netlify
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         thinking: { type: 'adaptive' },

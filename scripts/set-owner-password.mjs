@@ -28,7 +28,10 @@ const doc = { email, name: 'Owner', hash: await hashPassword(pw), set: Date.now(
 const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pi-')), 'owner.json');
 fs.writeFileSync(file, JSON.stringify(doc), { mode: 0o600 });
 try {
-  const r = spawnSync('netlify', ['blobs:set', 'pi-data', 'owner/credential', '--input', `"${file}"`, '--force'], { stdio: 'inherit', shell: true });
+  // A terminal opened before the Netlify CLI was installed may not have it on its PATH: look in npm's global folder too
+  const npmCli = process.env.APPDATA && path.join(process.env.APPDATA, 'npm', 'netlify.cmd');
+  const cli = npmCli && fs.existsSync(npmCli) ? `"${npmCli}"` : 'netlify';
+  const r = spawnSync(cli, ['blobs:set', 'pi-data', 'owner/credential', '--input', `"${file}"`, '--force'], { stdio: 'inherit', shell: true });
   if (r.status !== 0) { console.error('\nThe Netlify CLI could not save it. Check that you are logged in (netlify login) and that this folder is linked to the site (netlify link).'); process.exit(1); }
   console.log(`\nDone. Sign in to the admin portal with ${email} and the password you just chose.`);
 } finally { fs.rmSync(path.dirname(file), { recursive: true, force: true }); }

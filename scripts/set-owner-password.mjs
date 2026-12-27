@@ -25,12 +25,23 @@ if (problem) { console.error(problem); process.exit(1); }
 if ((await ask('Type it again (hidden): ', true)) !== pw) { console.error('The two passwords are different. Nothing was changed.'); process.exit(1); }
 
 const doc = { email, name: 'Owner', hash: await hashPassword(pw), set: Date.now() };
+// The Netlify CLI may be installed but missing from this terminal's PATH: ask npm where its global programs live
+function findNetlify() {
+  const win = process.platform === 'win32', exe = win ? 'netlify.cmd' : 'netlify';
+  const dirs = [];
+  const g = spawnSync('npm', ['prefix', '-g'], { encoding: 'utf8', shell: true });
+  const prefix = (g.stdout || '').trim();
+  if (prefix) dirs.push(win ? prefix : path.join(prefix, 'bin'));
+  if (process.env.APPDATA) dirs.push(path.join(process.env.APPDATA, 'npm'));
+  if (win) dirs.push(path.join(os.homedir(), 'AppData', 'Roaming', 'npm'));
+  for (const d of dirs) { const f = path.join(d, exe); if (fs.existsSync(f)) return `"${f}"`; }
+  return 'netlify';
+}
+
 const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pi-')), 'owner.json');
 fs.writeFileSync(file, JSON.stringify(doc), { mode: 0o600 });
 try {
-  // A terminal opened before the Netlify CLI was installed may not have it on its PATH: look in npm's global folder too
-  const npmCli = process.env.APPDATA && path.join(process.env.APPDATA, 'npm', 'netlify.cmd');
-  const cli = npmCli && fs.existsSync(npmCli) ? `"${npmCli}"` : 'netlify';
+  const cli = findNetlify();
   const r = spawnSync(cli, ['blobs:set', 'pi-data', 'owner/credential', '--input', `"${file}"`, '--force'], { stdio: 'inherit', shell: true });
   if (r.status !== 0) { console.error('\nThe Netlify CLI could not save it. Check that you are logged in (netlify login) and that this folder is linked to the site (netlify link).'); process.exit(1); }
   console.log(`\nDone. Sign in to the admin portal with ${email} and the password you just chose.`);

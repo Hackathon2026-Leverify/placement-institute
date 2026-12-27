@@ -11,3 +11,6 @@ service-account*.json
 
 .netlify/
 dist/
+
+# owner password hash waiting to be uploaded (npm run owner-password)
+owner-credential.json

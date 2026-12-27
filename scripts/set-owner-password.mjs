@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { hashPassword, passwordProblem } from '../src/password.js';
 
 function ask(q, hidden = false) {
@@ -40,9 +41,23 @@ function findNetlify() {
 
 const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pi-')), 'owner.json');
 fs.writeFileSync(file, JSON.stringify(doc), { mode: 0o600 });
+let saved = false;
 try {
   const cli = findNetlify();
-  const r = spawnSync(cli, ['blobs:set', 'pi-data', 'owner/credential', '--input', `"${file}"`, '--force'], { stdio: 'inherit', shell: true });
-  if (r.status !== 0) { console.error('\nThe Netlify CLI could not save it. Check that you are logged in (netlify login) and that this folder is linked to the site (netlify link).'); process.exit(1); }
-  console.log(`\nDone. Sign in to the admin portal with ${email} and the password you just chose.`);
+  if (cli !== 'netlify') {
+    const r = spawnSync(cli, ['blobs:set', 'pi-data', 'owner/credential', '--input', `"${file}"`, '--force'], { stdio: 'inherit', shell: true });
+    saved = r.status === 0;
+  }
 } finally { fs.rmSync(path.dirname(file), { recursive: true, force: true }); }
+
+if (saved) console.log(`\nDone. Sign in to the admin portal with ${email} and the password you just chose.`);
+else {
+  // No Netlify CLI here: keep only the email and the scrambled password (never the password) for upload later
+  const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'owner-credential.json');
+  fs.writeFileSync(out, JSON.stringify(doc), { mode: 0o600 });
+  console.log('\nSaved on this computer (your password itself is not stored, only a scrambled version):');
+  console.log('  ' + path.resolve(out));
+  console.log('The Netlify CLI is not available in this terminal, so it is not on the website yet.');
+  console.log('Upload it with: netlify blobs:set pi-data owner/credential --input owner-credential.json --force');
+  console.log('(or ask Claude to upload it), then delete the file.');
+}

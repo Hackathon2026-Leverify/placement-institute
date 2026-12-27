@@ -1,4 +1,4 @@
-/* Admin dashboard for the Placement Institute team.
+/* Admin dashboard for the gradnudge team.
    Applications (students, companies, universities) with status, batch, notes and history; learners using the career dashboard;
    talent pool; website content (jobs, companies, stories, batches, trainers); assistant inbox; website settings; activity log. */
 import { KINDS, STATUSES, LEAD_FIELDS, FIELD_LABELS, CAREER_FIELDS, SETTINGS, statusLabel } from '/pi-core.js';
@@ -74,7 +74,7 @@ async function route() {
   const v = view();
   closeDrawer(); side(false);
   $('#title').textContent = TITLES[v]; $('#crumb').textContent = crumbs[v] || ''; $('#barActions').innerHTML = '';
-  document.title = TITLES[v] + ' · Admin · Placement Institute';
+  document.title = TITLES[v] + ' · Admin · gradnudge';
   drawNav();
   $('#view').innerHTML = '<p class="small">Loading…</p>';
   try { await RENDER[v](); } catch (e) { $('#view').innerHTML = `<div class="card empty"><h3>Could not load this section</h3><p>${esc(e.message)}</p><button data-a="retry">Try again</button></div>`; if (e.status === 401) gate(); }
@@ -177,12 +177,12 @@ function leadsView(kind) {
 RENDER.join = leadsView('join'); RENDER.hire = leadsView('hire'); RENDER.uni = leadsView('uni');
 
 const TEMPLATES = {
-  join: [['Thank you, next steps', l => `Dear ${first(l)}, thank you for applying to Placement Institute's 2-month career readiness program. ${S.settings?.nextStart ? 'Our next batch starts ' + S.settings.nextStart + '. ' : ''}When is a good time for a short call to talk about your goals? Please reply to this email with a time that suits you.`, 'Your application to Placement Institute'],
-    ['Enrolled, batch details', l => { const b = (S.content?.batches || []).find(x => x.id === l.batch); return `Dear ${first(l)}, welcome to Placement Institute!${b ? ` You are in ${b.name}${b.start ? ', starting ' + fmtDate(b.start) : ''}${b.schedule ? ' (' + b.schedule + ')' : ''}${b.city ? ' in ' + b.city : ''}.` : ''} Please reply to this email to confirm. We look forward to seeing you.`; }, 'Welcome to Placement Institute'],
+  join: [['Thank you, next steps', l => `Dear ${first(l)}, thank you for applying to gradnudge's 2-month career readiness program. ${S.settings?.nextStart ? 'Our next batch starts ' + S.settings.nextStart + '. ' : ''}When is a good time for a short call to talk about your goals? Please reply to this email with a time that suits you.`, 'Your application to gradnudge'],
+    ['Enrolled, batch details', l => { const b = (S.content?.batches || []).find(x => x.id === l.batch); return `Dear ${first(l)}, welcome to gradnudge!${b ? ` You are in ${b.name}${b.start ? ', starting ' + fmtDate(b.start) : ''}${b.schedule ? ' (' + b.schedule + ')' : ''}${b.city ? ' in ' + b.city : ''}.` : ''} Please reply to this email to confirm. We look forward to seeing you.`; }, 'Welcome to gradnudge'],
     ['Interview with a company', l => `Dear ${first(l)}, good news: a company would like to interview you. Please reply with the times you are free this week.`, 'Interview invitation']],
   hire: [['Thank you, call', l => `Dear ${first(l)}, thank you for your talent request${l.fields.role ? ' for ' + l.fields.role : ''}. Our trained graduates are ready to interview. Please reply with a good time to talk, so we can understand the role.`, 'Your talent request'],
     ['Shortlist sent', l => `Dear ${first(l)}, we have shared a shortlist of trained candidates${l.fields.role ? ' for ' + l.fields.role : ''}. Please reply with the candidates you would like to interview.`, 'Your candidate shortlist']],
-  uni: [['Thank you, meeting', l => `Dear ${first(l)}, thank you for your interest in partnering with Placement Institute. We would like to meet your career office to share how your students can join the program and get jobs. Please reply with a date and time that suit you.`, 'Partnership with Placement Institute']]
+  uni: [['Thank you, meeting', l => `Dear ${first(l)}, thank you for your interest in partnering with gradnudge. We would like to meet your career office to share how your students can join the program and get jobs. Please reply with a date and time that suit you.`, 'Partnership with gradnudge']]
 };
 const first = l => String(l.fields.name || '').split(' ')[0] || 'there';
 
@@ -199,7 +199,7 @@ async function openLead(id) {
   const em = l.fields.email || '';
   openDrawer(`
     <div class="d-head"><div><p class="eyebrow">${esc(KINDS[l.kind])}</p><h2 id="dTitle" tabindex="-1">${esc(leadName(l))}</h2><span class="small">Received ${esc(fmtTime(l.added))}</span></div><button class="ghost sm" data-a="close" aria-label="Close">✕</button></div>
-    <div class="contact">${em ? `<a class="btn sm" href="mailto:${esc(em)}?subject=${encodeURIComponent('Placement Institute: ' + KINDS[l.kind])}">Email ${esc(first(l))}</a>` : '<span class="small">No email address given. Add one with Edit.</span>'}</div>
+    <div class="contact">${em ? `<a class="btn sm" href="mailto:${esc(em)}?subject=${encodeURIComponent('gradnudge: ' + KINDS[l.kind])}">Email ${esc(first(l))}</a>` : '<span class="small">No email address given. Add one with Edit.</span>'}</div>
     <p class="small" style="margin:10px 0 0">Status</p>
     <div class="steps" role="group" aria-label="Status">${st.map(([s, lab], i) => `<button data-a="status" data-id="${esc(l.id)}" data-s="${s}" class="${s === l.status ? 'cur' : s !== 'closed' && i < idx ? 'done' : ''}" aria-pressed="${s === l.status}">${esc(lab)}</button>`).join('')}</div>
     <div class="g2">
@@ -269,7 +269,7 @@ RENDER.inbox = async () => {
   await load.inbox();
   const items = handovers(), WHO = { student: 'Student', company: 'Company', university: 'University' };
   $('#view').innerHTML = `<p class="small" style="margin:0 0 12px">Requests the website assistant passed on to the team (for example "talk to a person").</p>` + (items.length ? `<div class="tw"><table><thead><tr><th>Who</th><th>Topic</th><th>Details</th><th>Received</th><th></th></tr></thead><tbody>${items.map(r => `
-    <tr style="${r.open ? '' : 'opacity:.55'}"><td><b>${esc(r.name || 'Visitor')}</b><span class="small">${esc(WHO[r.who] || r.who || '')}${r.contact ? ' · ' + esc(r.contact) : ''}</span>${/@/.test(r.contact || '') ? `<a class="small" href="mailto:${esc(r.contact)}?subject=${encodeURIComponent('Placement Institute: ' + (r.topic || 'your question'))}">Email</a>` : ''}</td>
+    <tr style="${r.open ? '' : 'opacity:.55'}"><td><b>${esc(r.name || 'Visitor')}</b><span class="small">${esc(WHO[r.who] || r.who || '')}${r.contact ? ' · ' + esc(r.contact) : ''}</span>${/@/.test(r.contact || '') ? `<a class="small" href="mailto:${esc(r.contact)}?subject=${encodeURIComponent('gradnudge: ' + (r.topic || 'your question'))}">Email</a>` : ''}</td>
     <td>${esc(r.topic)}</td><td style="max-width:420px;white-space:pre-wrap">${esc(String(r.details || '').slice(0, 600))}</td><td>${esc(ago(r.added))}</td>
     <td><div class="row" style="flex-wrap:nowrap"><button class="sm ${r.open ? '' : 'ghost'}" data-a="done" data-id="${esc(r.id)}">${r.open ? 'Mark done' : 'Reopen'}</button><button class="sm ghost" data-a="hide" data-id="${esc(r.id)}">Hide</button></div></td></tr>`).join('')}</tbody></table></div>`
     : '<div class="card empty"><h3>Nothing in the inbox</h3><p>When the assistant hands a visitor over to the team, the request appears here.</p></div>');
@@ -380,7 +380,7 @@ RENDER.users = async () => {
     const q = $('#uq').value.toLowerCase(), rows = U.filter(u => !q || [u.name, u.email, u.phone].join(' ').toLowerCase().includes(q));
     $('#ut').innerHTML = rows.length ? `<div class="tw"><table><thead><tr><th>Name</th><th>Phone</th><th>Readiness</th><th>Applications</th><th>Joined</th><th>Last sign-in</th><th></th></tr></thead><tbody>${rows.map(u => {
       const lr = S.learners?.find(x => x.key === u.learner);
-      return `<tr><td><b>${esc(u.name)}</b><a class="small" href="mailto:${esc(u.email)}?subject=${encodeURIComponent('Placement Institute')}">${esc(u.email)}</a></td><td>${esc(u.phone)}</td>
+      return `<tr><td><b>${esc(u.name)}</b><a class="small" href="mailto:${esc(u.email)}?subject=${encodeURIComponent('gradnudge')}">${esc(u.email)}</a></td><td>${esc(u.phone)}</td>
         <td>${lr ? `<button class="ghost sm" data-learner="${esc(lr.key)}">${lr.readiness ?? '–'}${lr.readiness != null ? '/100' : ''}</button>` : '<span class="small">Not started</span>'}</td><td>${u.applications || ''}</td>
         <td><span title="${esc(fmtTime(u.created))}">${esc(ago(u.created))}</span></td><td><span title="${esc(fmtTime(u.lastLogin))}">${esc(ago(u.lastLogin))}</span>${u.logins ? `<span class="small">${u.logins} sign-ins</span>` : ''}</td>
         <td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="ghost sm" data-a="resetlink" data-id="${esc(u.id)}">Reset link</button><button class="danger sm" data-a="deluser" data-id="${esc(u.id)}">Delete</button></div></td></tr>`; }).join('')}</tbody></table></div>`
@@ -391,9 +391,9 @@ RENDER.users = async () => {
 async function resetLink(id) {
   try {
     const r = await send(`/api/admin/users/${id}/reset-link`, 'POST', {});
-    const body = `Dear ${r.name.split(' ')[0]},\n\nYou asked us to reset your Placement Institute password. Open this link within 48 hours and choose a new password:\n\n${r.link}\n\nIf you did not ask for this, you can ignore this email.\n\nKind regards,\nPlacement Institute`;
+    const body = `Dear ${r.name.split(' ')[0]},\n\nYou asked us to reset your gradnudge password. Open this link within 48 hours and choose a new password:\n\n${r.link}\n\nIf you did not ask for this, you can ignore this email.\n\nKind regards,\ngradnudge`;
     dialog(`<h2>Reset link for ${esc(r.name)}</h2><p class="small">It works once, for 48 hours. Send it only to ${esc(r.email)}.</p><textarea rows="4" readonly style="width:100%">${esc(r.link)}</textarea>
-      <div class="row" style="margin-top:10px"><a class="btn sm" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Reset your Placement Institute password')}&body=${encodeURIComponent(body)}">Email it to ${esc(r.name.split(' ')[0])}</a><button type="button" class="ghost sm" data-a="copylink">Copy link</button></div>`, async () => {}, 'Done');
+      <div class="row" style="margin-top:10px"><a class="btn sm" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Reset your gradnudge password')}&body=${encodeURIComponent(body)}">Email it to ${esc(r.name.split(' ')[0])}</a><button type="button" class="ghost sm" data-a="copylink">Copy link</button></div>`, async () => {}, 'Done');
     $('#dlg [data-a="copylink"]').onclick = () => navigator.clipboard.writeText(r.link).then(() => toast('Link copied'));
   } catch (e) { failed(e); }
 }
@@ -438,7 +438,7 @@ async function csv(kind) {
     const r = await fetch('/api/admin/leads.csv?kind=' + kind, { credentials: 'same-origin' });
     if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
     const url = URL.createObjectURL(new Blob([await r.text()], { type: 'text/csv;charset=utf-8' }));
-    Object.assign(document.createElement('a'), { href: url, download: `placement-institute-${kind}-${today()}.csv` }).click();
+    Object.assign(document.createElement('a'), { href: url, download: `gradnudge-${kind}-${today()}.csv` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   } catch (e) { failed(e); }
 }
@@ -455,7 +455,7 @@ document.addEventListener('click', e => {
     status: () => patchLead(id, { status: a.dataset.s }, 'Status: ' + a.textContent),
     editlead: () => editLead(id), addlead: () => addLead(kind), csv: () => csv(kind),
     dellead: () => dialog('<h2>Delete this record?</h2><p class="small">It is removed for the whole team. This cannot be undone.</p>', async () => { await api('/api/admin/leads/' + id, { method: 'DELETE' }); toast('Deleted'); closeDrawer(); route(); }, 'Delete'),
-    tpl: () => { const l = S.leads.find(x => x.id === id), t = TEMPLATES[l.kind][+a.dataset.i]; location.href = `mailto:${encodeURIComponent(l.fields.email)}?subject=${encodeURIComponent(t[2] || 'Placement Institute')}&body=${encodeURIComponent(t[1](l) + '\n\nKind regards,\nPlacement Institute')}`; },
+    tpl: () => { const l = S.leads.find(x => x.id === id), t = TEMPLATES[l.kind][+a.dataset.i]; location.href = `mailto:${encodeURIComponent(l.fields.email)}?subject=${encodeURIComponent(t[2] || 'gradnudge')}&body=${encodeURIComponent(t[1](l) + '\n\nKind regards,\ngradnudge')}`; },
     add: () => editItem(col), edit: () => editItem(col, id), del: () => removeItem(col, id),
     purge: () => { const old = (S.content.jobs || []).filter(j => isDate(j.deadline) && j.deadline < today()); if (!old.length) return toast('No closed jobs to remove'); dialog(`<h2>Remove ${old.length} closed ${old.length === 1 ? 'job' : 'jobs'}?</h2><p class="small">${old.map(j => esc(j.title + ' · ' + j.company)).join('<br>')}</p>`, async () => { for (const j of old) await api('/api/jobs/' + j.id, { method: 'DELETE' }); toast('Closed jobs removed'); route(); }, 'Remove'); },
     done: () => inboxMark(id, 'done'), hide: () => inboxMark(id, 'hidden'),

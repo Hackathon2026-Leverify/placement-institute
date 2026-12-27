@@ -1,4 +1,4 @@
-// Placement Institute: website + API in one app, for Google Cloud Run.
+// gradnudge: website + API in one app, for Google Cloud Run.
 import express from 'express';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -146,6 +146,6 @@ if (SELF && process.argv[1] && SELF === path.resolve(process.argv[1])) {
     checkConfig();
     const store = await createStore({ mode: config.db, projectId: config.gcpProject, seedFile: path.join(PUBLIC, 'data.js') });
     const app = await buildApp(store);
-    app.listen(config.port, () => console.log(`Placement Institute listening on port ${config.port} (db: ${store.kind})`));
+    app.listen(config.port, () => console.log(`gradnudge listening on port ${config.port} (db: ${store.kind})`));
   })().catch(e => { console.error(e); process.exit(1); });
 }

@@ -156,3 +156,9 @@ dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .gate-form input{width:100%}
 .gate-form button{justify-self:stretch}
 
+
+/* gradnudge logo */
+.logo.gn-badge{background:#161b33}
+.logo.gn-badge svg{stroke:none;width:30px;height:30px}
+.gate-card .logo.gn-badge svg{width:42px;height:42px}
+.brand .gn-word{font-size:21px}

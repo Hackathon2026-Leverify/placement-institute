@@ -1,4 +1,4 @@
-/* Shared rules for the Placement Institute data: what each record may contain, the status steps of every
+/* Shared rules for the gradnudge data: what each record may contain, the status steps of every
    application, the public settings, and the numbers on the admin dashboard.
    Used by the server (server.js, src/admin.js) and by the in-browser demo (demo-api.js), so both behave the same.
    No secrets here: this file is also served to browsers. */

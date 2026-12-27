@@ -1,4 +1,4 @@
-# Placement Institute: one container serving the website and the API (Google Cloud Run)
+# gradnudge: one container serving the website and the API (Google Cloud Run)
 FROM node:22-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./

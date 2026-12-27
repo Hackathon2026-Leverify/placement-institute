@@ -1,4 +1,4 @@
-# Placement Institute: website + AI career copilot
+# gradnudge: website + AI career copilot
 
 The career readiness and placement website, with the same design and features as the Claude artifact, packaged as one Node.js app for **Google Cloud Run**.
 

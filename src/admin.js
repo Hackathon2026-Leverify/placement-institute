@@ -41,7 +41,7 @@ export function adminRoutes(app, store, visitorId) {
   app.get('/api/admin/leads.csv', requireTeam, async (req, res) => {
     const kind = KINDS[req.query.kind] ? req.query.kind : '';
     const leads = (await listLeads(store)).filter(l => !kind || l.kind === kind);
-    res.type('text/csv').set('Content-Disposition', `attachment; filename="placement-institute-${kind || 'all'}-${new Date().toISOString().slice(0, 10)}.csv"`).send(leadsCsv(leads, await store.list('batches')));
+    res.type('text/csv').set('Content-Disposition', `attachment; filename="gradnudge-${kind || 'all'}-${new Date().toISOString().slice(0, 10)}.csv"`).send(leadsCsv(leads, await store.list('batches')));
   });
   app.get('/api/admin/learners', requireTeam, async (req, res) => {
     const [docs, talent] = await Promise.all([store.list('visitors'), store.list('talent')]);

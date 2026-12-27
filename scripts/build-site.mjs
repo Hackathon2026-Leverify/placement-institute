@@ -31,7 +31,7 @@ fs.writeFileSync(path.join(root, 'src', 'seed.json'), JSON.stringify(loadSeed(pa
 const core = fs.readFileSync(path.join(pub, 'pi-core.js'), 'utf8').replace(/^export /gm, '');
 const demo = `/* built by scripts/build-site.mjs from pi-core.js and demo-api.src.js */\n(() => {\n'use strict';\n${core}\n${fs.readFileSync(path.join(pub, 'demo-api.src.js'), 'utf8')}\n})();\n`;
 const DEMO_TAG = '<script src="/demo-api.js"></script>';
-const ADMIN_FILES = ['admin.html', 'admin.js', 'admin.css', 'pi-core.js', 'ops.html', 'ops.js', 'ops.css'];
+const ADMIN_FILES = ['admin.html', 'admin.js', 'admin.css', 'brand.css', 'pi-core.js', 'ops.html', 'ops.js', 'ops.css'];
 const pageRedirects = () => ROUTES.filter(r => r.path !== '/').map(r => `${r.path}/ ${r.path} 301\n${r.path} /${r.file} 200`).join('\n');
 
 for (const [key, v] of Object.entries(VERSIONS)) {
@@ -39,7 +39,7 @@ for (const [key, v] of Object.entries(VERSIONS)) {
   const out = path.join(root, 'dist', isLive ? 'site' : 'version-' + key);
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  const skip = new Set(['index.html', 'demo-api.src.js', ...(isLive ? ADMIN_FILES : [])]);
+  const skip = new Set(['index.html', 'demo-api.src.js', ...(isLive ? ADMIN_FILES.filter(f => f !== 'brand.css') : [])]);
   for (const f of fs.readdirSync(pub)) if (!skip.has(f)) fs.cpSync(path.join(pub, f), path.join(out, f), { recursive: true });
 
   let shell = fs.readFileSync(path.join(pub, 'index.html'), 'utf8');

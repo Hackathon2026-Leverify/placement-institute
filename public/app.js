@@ -9,7 +9,7 @@ const MODS=[
 ];
 /* every page has a real address */
 const ROUTES={home:'/',students:'/students',companies:'/recruiters',universities:'/universities',jobs:'/jobs',stories:'/stories',about:'/about',contact:'/apply',me:'/my-career'};
-const TITLES={home:'Placement Institute | Get job-ready in two months',students:'For students | Placement Institute',companies:'For recruiters | Placement Institute',universities:'Universities | Placement Institute',jobs:'Open jobs | Placement Institute',stories:'Stories | Placement Institute',about:'About us | Placement Institute',contact:'Apply | Placement Institute',me:'My career | Placement Institute'};
+const TITLES={home:'gradnudge | Get job-ready in two months',students:'For students | gradnudge',companies:'For recruiters | gradnudge',universities:'Universities | gradnudge',jobs:'Open jobs | gradnudge',stories:'Stories | gradnudge',about:'About us | gradnudge',contact:'Apply | gradnudge',me:'My career | gradnudge'};
 const PAGES=Object.keys(ROUTES);
 const ALIAS={apply:'contact',recruiters:'companies','my-career':'me'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];

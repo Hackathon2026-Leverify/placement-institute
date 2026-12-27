@@ -58,7 +58,7 @@ function jobButtons(){
     const kit=document.createElement('button');kit.className='sm ghost xk-kit';kit.dataset.xk='kit';kit.dataset.id=id;kit.textContent='Apply kit';
     kit.title='Fit check, tailored cover letter and likely interview questions for this job';
     const share=document.createElement('button');share.className='sm ghost xk-wa';share.dataset.xk='share';
-    const msg=`Job: ${j.title}${j.company?' at '+j.company:''}${j.city?', '+j.city:''}${j.deadline?'. Apply by '+P.fmt(j.deadline):''}. Get ready for it with Placement Institute: ${location.origin}/jobs`;
+    const msg=`Job: ${j.title}${j.company?' at '+j.company:''}${j.city?', '+j.city:''}${j.deadline?'. Apply by '+P.fmt(j.deadline):''}. Get ready for it with gradnudge: ${location.origin}/jobs`;
     share.dataset.msg=msg;share.textContent='Share';share.setAttribute('aria-label','Share this job');
     side.append(kit,share);
   });
@@ -107,7 +107,7 @@ function poolDraw(){
   </div>
   <input type="hidden" name="stage" value="${v('stage')}"><input type="hidden" name="languages" value="${v('languages')}">
   <p class="small" style="margin-top:12px">Readiness score shared: <b>${r??'not checked yet'}</b>${r==null?' · <a href="/my-career" data-ask="Start my readiness check.">take the readiness check</a> to stand out':''}</p>
-  <label class="xk-consent"><input type="checkbox" name="consent" required ${m?'checked':''}> I agree that Placement Institute keeps these details and shares them anonymously with hiring companies. I can leave at any time.</label>
+  <label class="xk-consent"><input type="checkbox" name="consent" required ${m?'checked':''}> I agree that gradnudge keeps these details and shares them anonymously with hiring companies. I can leave at any time.</label>
   <div class="row"><button>${m?'Update my details':'Join the talent pool'}</button>${m?'<button type="button" class="ghost" id="xkLeave">Leave the talent pool</button>':''}</div></form>`;
   $('#xkPoolForm').onsubmit=async e=>{
     e.preventDefault();const f=Object.fromEntries(new FormData(e.target));for(const k in f)f[k]=String(f[k]).trim();

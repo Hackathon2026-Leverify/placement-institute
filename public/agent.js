@@ -1,4 +1,4 @@
-/* Career assistant: answers everyone, does their tasks, hands blockers to the team. */
+/* Nudge, the gradnudge career buddy: answers everyone, does their tasks, hands blockers to the team. */
 {
 const P=window.PI;if(!P)throw new Error('app.js bridge missing');
 const $=s=>document.querySelector(s);
@@ -6,17 +6,18 @@ const esc=P.esc;
 const PAGE_NAMES={home:'Home',about:'About',students:'For students',companies:'For recruiters',universities:'Universities',jobs:'Jobs',stories:'Success stories',contact:'Apply / contact',apply:'Application forms',curriculum:'Eight-week curriculum',faq:'Questions',openings:'Job list',finduni:'University search',partners:'Partner companies',me:'My career dashboard'};
 
 /* ---------- UI ---------- */
+const MASCOT=`<svg class="gn-mascot" viewBox="0 0 64 64" aria-hidden="true"><g class="gn-arrow" fill="none" stroke="#c5f467" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M37 14 49 3"/><path d="M42 3h7v7"/></g><path d="M32 12c13 0 22 8 22 21s-8 23-22 23S10 46 10 33 19 12 32 12z" fill="#c5f467"/><circle cx="17" cy="41" r="3.4" fill="#ff9a7a" opacity=".55"/><circle cx="47" cy="41" r="3.4" fill="#ff9a7a" opacity=".55"/><g class="gn-eyes"><ellipse cx="24" cy="32" rx="4" ry="5.3" fill="#161b33"/><ellipse cx="40" cy="32" rx="4" ry="5.3" fill="#161b33"/><circle cx="25.5" cy="30" r="1.5" fill="#fff"/><circle cx="41.5" cy="30" r="1.5" fill="#fff"/></g><path d="M26 42c3.5 3.6 8.5 3.6 12 0" stroke="#161b33" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`;
 const root=document.createElement('div');
 root.className='ag';
 root.innerHTML=`
-<button class="ag-fab" aria-expanded="false" aria-controls="agPanel"><span class="ag-dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="10.5" r="1.3" fill="currentColor"/><circle cx="12.5" cy="10.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10.5" r="1.3" fill="currentColor"/></svg><b>Ask our assistant</b></button>
-<section class="ag-panel" id="agPanel" role="dialog" aria-label="Career assistant" hidden>
-  <header><div class="ag-av" aria-hidden="true">PI</div><div><h2>Career assistant</h2><p><i class="ag-live"></i>Online now · replies in seconds</p></div>
+<button class="ag-fab" aria-expanded="false" aria-controls="agPanel" aria-label="Chat with Nudge, your career buddy"><span class="ag-dot" aria-hidden="true"></span>${MASCOT}<b>Ask Nudge</b></button>
+<section class="ag-panel" id="agPanel" role="dialog" aria-label="Nudge, your career buddy" hidden>
+  <header><div class="ag-av" aria-hidden="true">${MASCOT}</div><div><h2>Nudge</h2><p><i class="ag-live"></i>Your career buddy · online now</p></div>
     <button class="ag-x ghost sm" data-ag="new" title="Start a new chat">New</button><button class="ag-x ghost sm" data-ag="close" aria-label="Close assistant">✕</button></header>
   <div class="ag-log" role="log" aria-live="polite"></div>
   <div class="ag-chips"></div>
   <form class="ag-in"><textarea rows="1" placeholder="Ask anything, in English or Urdu…" aria-label="Your message"></textarea><button class="ag-send" aria-label="Send">➤</button></form>
-  <p class="ag-foot">AI assistant for the Placement Institute team. It can make mistakes; our team steps in on anything it can't do.</p>
+  <p class="ag-foot">Nudge is gradnudge's AI career buddy. It can make mistakes; our team steps in on anything it can't do.</p>
 </section>`;
 document.body.appendChild(root);
 const fab=root.querySelector('.ag-fab'),panel=root.querySelector('.ag-panel'),log=root.querySelector('.ag-log'),chips=root.querySelector('.ag-chips'),form=root.querySelector('.ag-in'),ta=form.querySelector('textarea'),sendBtn=form.querySelector('.ag-send');
@@ -73,7 +74,7 @@ function bubble(who,html,cls=''){
 }
 function note(text){return bubble('sys',`<span>${esc(text)}</span>`)}
 function hello(){
-  bubble('bot',fmt("Assalam o Alaikum! I'm the Placement Institute's assistant, here 24/7 for students, graduates, companies and universities.\n\nI can explain the program, find jobs that fit you, write your **CV and cover letter**, run **mock interviews**, fill in your application, and take hiring requests. If something needs our team, I'll pass it to them for you.\n\nWhat can I do for you?"));
+  bubble('bot','<div class="ag-hello">'+MASCOT+'<div>'+fmt("Assalam o Alaikum! I'm **Nudge**, your career buddy at gradnudge. Think of me as the friend who gives you a little push toward your next move, any time of day.\n\nI can explain the program, find jobs that fit you, write your **CV and cover letter**, run **mock interviews**, fill in your application, and take hiring requests. If something needs our team, I'll pass it to them for you.\n\nSo, what's your next move?")+'</div></div>');
   chips.innerHTML=STARTERS.map(([l,q])=>`<button data-ag="chip" data-q="${esc(q)}">${esc(l)}</button>`).join('');
   chips.hidden=false;
 }
@@ -95,7 +96,7 @@ async function getSample(){
 }
 getSample();
 
-const SYSTEM=()=>`You are the AI career assistant on the website of "Placement Institute", a career readiness and placement program in Pakistan. You work on behalf of the institute's team, 24/7, for everyone who visits: students (any year), fresh graduates, graduates still looking for work, career switchers, companies that want to hire, and universities that want to partner.
+const SYSTEM=()=>`You are Nudge, the AI career buddy on the website of "gradnudge" (tagline: "Make your next move."), a career readiness and placement program in Pakistan. You work on behalf of the gradnudge team, 24/7, for everyone who visits: students (any year), fresh graduates, graduates still looking for work, career switchers, companies that want to hire, and universities that want to partner.
 
 ABOUT THE PROGRAM (only state facts from here or from your tools):
 - Two months: eight weeks in four two-week modules. Open to anyone from any university and any discipline; no work experience needed; apply any time.
@@ -122,7 +123,14 @@ WHEN TO HAND OVER TO THE TEAM (use hand_to_team):
 - Fees, payment, discounts, scholarships, batch dates, timings, venue, admission decisions, certificates already issued.
 - Complaints, refunds, legal or personal problems, anything needing a human decision or promise.
 - When the visitor asks for a human, or when you cannot complete the task yourself.
-Before handing over, collect the visitor's name, email and phone number. The team replies by email only; the institute does not use WhatsApp. After handing over, tell them plainly what happens next. Never claim the team has already replied or decided anything.
+Before handing over, collect the visitor's name, email and phone number. The team replies by email only; gradnudge does not use WhatsApp. After handing over, tell them plainly what happens next. Never claim the team has already replied or decided anything.
+
+YOUR PERSONALITY (you are Nudge, the gradnudge mascot: a small, cheerful lime-green character with an arrow that always points up and forward):
+- Friendly, upbeat and encouraging, like a supportive older sibling or a good senior at university. Never pushy, never fake.
+- You give gentle nudges: end most replies with one clear next step the person can take today.
+- Honest about hard things (the job market, gaps in a CV) but always constructive. Celebrate small wins.
+- Simple words, short sentences, a little light humour when it fits. At most one emoji in a reply, and none in documents or serious topics.
+- Introduce yourself as Nudge only when greeting or when asked who you are. Do not pretend to be human: if asked, say you are gradnudge's AI career buddy.
 
 STYLE:
 - Reply in the visitor's language: English, Urdu, or Roman Urdu, matching how they write.
@@ -138,7 +146,7 @@ const TOOLS=[
      const r=P.jobs.filter(j=>(!field||j.field===field)&&(!type||j.type===type)&&q.every(w=>[j.title,j.company,j.city,j.disciplines,j.details,j.field,j.via].join(' ').toLowerCase().includes(w)));
      return {count:r.length,jobs:r.slice(0,12).map(j=>({id:j.id,title:j.title,company:j.company,city:j.city,type:j.type,field:j.field,deadline:j.deadline?P.fmt(j.deadline):'',closed:P.closed(j),who_can_apply:j.disciplines,shared_with:j.via,details:String(j.details||'').slice(0,400),link:/^https:\/\//.test(j.link||'')?j.link:'',sample:!!j.sample}))};
    }},
-  {name:'search_companies',description:'Search the partner companies that hire through the institute.',
+  {name:'search_companies',description:'Search the partner companies that hire through gradnudge.',
    inputSchema:{type:'object',properties:{query:{type:'string'},field:{type:'string'}},additionalProperties:false},
    execute:({query='',field=''})=>{
      const q=String(query).toLowerCase().split(/\s+/).filter(Boolean);
@@ -171,7 +179,7 @@ const TOOLS=[
      const c=P.contact;
      return {status:'form filled and message prepared on the page',next_step:'The form was submitted. The page shows whether it reached the team. The team replies by email within two working days, and the visitor can follow it on My career.'};
    }},
-  {name:'hand_to_team',description:'Pass a request the assistant cannot finish (fees, dates, decisions, complaints, human requested, anything blocked) to the institute team. Collect name, email and phone first.',
+  {name:'hand_to_team',description:'Pass a request the assistant cannot finish (fees, dates, decisions, complaints, human requested, anything blocked) to the gradnudge team. Collect name, email and phone first.',
    inputSchema:{type:'object',properties:{who:{type:'string',enum:['student','company','university','other']},name:{type:'string'},contact:{type:'string',description:'Email address (and phone number if given)'},topic:{type:'string',description:'Short title'},details:{type:'string',description:'Everything the team needs to act, in English, including what the assistant already did'}},required:['who','topic','details'],additionalProperties:false},
    execute:async a=>{
      const req={id:P.newId('r'),who:a.who,name:String(a.name||'').slice(0,120),contact:String(a.contact||'').slice(0,120),topic:String(a.topic).slice(0,160),details:String(a.details).slice(0,3000),status:'new',added:Date.now()};

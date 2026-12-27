@@ -1,8 +1,8 @@
 {
-  "name": "placement-institute",
+  "name": "gradnudge",
   "version": "1.0.0",
   "private": true,
-  "description": "Placement Institute website and AI career copilot, served by Node.js/Express on Google Cloud Run with Firestore.",
+  "description": "gradnudge website and AI career copilot, served by Node.js/Express on Google Cloud Run with Firestore.",
   "type": "module",
   "main": "server.js",
   "engines": {

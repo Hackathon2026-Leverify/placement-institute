@@ -1,0 +1,34 @@
+/* gradnudge brand: the wordmark ("grad" + lime "nudge.") and Nudge, the assistant's mascot */
+:root{--gn-lime:#c5f467;--gn-navy:#161b33}
+.gn-word{font-family:var(--display,"Bricolage Grotesque",system-ui,sans-serif);font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap}
+.gn-word b{font-weight:inherit;color:inherit}
+.gn-word i{font-style:normal;color:var(--gn-lime)}
+
+/* header and footer logo */
+.logo .gn-word{font-size:27px}
+.logo{gap:0}
+footer.foot .logo,.fcols a.logo{background:var(--gn-navy);color:#fff;padding:10px 16px 12px;border-radius:12px;display:inline-flex}
+.gn-tag{display:block;margin-top:10px;font:700 12px/1.2 var(--body,system-ui,sans-serif);letter-spacing:.22em;text-transform:uppercase}
+@media(max-width:860px){.logo .gn-word{font-size:23px}}
+@media(max-width:380px){.logo span.gn-word{display:inline}}
+
+/* Nudge, the mascot */
+.gn-mascot{display:block;overflow:visible}
+.gn-mascot .gn-eyes{transform-origin:32px 32px;animation:gnBlink 5s infinite}
+.gn-mascot .gn-arrow{transform-origin:44px 9px;animation:gnPoint 3.2s ease-in-out infinite}
+@keyframes gnBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes gnPoint{0%,100%{transform:translate(0,0)}50%{transform:translate(1.5px,-1.5px)}}
+@media(prefers-reduced-motion:reduce){.gn-mascot .gn-eyes,.gn-mascot .gn-arrow{animation:none}}
+
+/* the assistant wears the mascot */
+.ag-fab .gn-mascot{width:34px;height:34px;margin:-6px 0}
+.ag-fab{padding-left:12px}
+.ag-dot{left:36px}
+.ag-av{background:var(--gn-navy)!important;padding:4px}
+.ag-av .gn-mascot{width:32px;height:32px}
+.ag-hello{display:flex;gap:10px;align-items:flex-start}
+.ag-hello .gn-mascot{width:46px;height:46px;flex:none}
+.foot .logo .gn-word b,nav .logo .gn-word b{color:#fff}
+.fcols .logo .gn-word b{display:inline;font:inherit;margin:0;padding:0;letter-spacing:inherit;text-transform:none;color:#fff}
+@media(max-width:460px){nav .logo .gn-word{font-size:19px}}
+@media(max-width:390px){nav .logo .gn-word{font-size:17px}}

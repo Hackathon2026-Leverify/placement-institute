@@ -136,26 +136,31 @@ $('#uq').addEventListener('input',drawUnis);$('#ur').addEventListener('change',d
 const initials=n=>String(n||'?').split(/\s+/).filter(w=>/^[\p{L}\d]/u.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 const https=u=>/^https:\/\//.test(u||'')?u:'';
 const real=l=>l.filter(x=>!x.sample);
+/* Sample listings (samples.js): shown, clearly labelled, only while no real company or job has been added */
+const SAMPLE=window.GN_SAMPLES||{companies:[],jobs:[]};
+const SAMPLE_NOTE=w=>`<p class="sample-note" role="note"><b>Sample listings.</b> These ${w} are examples to show how this page works; the names are invented. Real partner ${w} appear here as they join.</p>`;
+const sampleTag='<span class="sample-tag">Sample</span>';
 const wait='<p class="small">Loading…</p>';
 function drawCos(){
   for(const el of $$('[data-cos]')){
-    const show=companies.slice(0,+el.dataset.cos);
+    const demo=ready&&!companies.length&&SAMPLE.companies.length,show=(demo?SAMPLE.companies:companies).slice(0,+el.dataset.cos);
     el.innerHTML=!ready?wait:!show.length?'<div class="empty"><h3>Our first partner companies are joining now</h3><p>They will be listed here once they agree. Hiring? You can already send us a talent request.</p><a class="btn" href="/apply" data-tab="hire">Request talent</a></div>':
-    show.map(c=>`<div class="co"><span class="av" aria-hidden="true">${esc(initials(c.name))}</span><h3>${esc(c.name)}</h3><small>${[c.industry,c.city].filter(Boolean).map(esc).join(', ')}</small>${c.roles?`<p>Hires for: ${esc(c.roles)}</p>`:''}${https(c.site)?`<a href="${esc(c.site)}" target="_blank" rel="noopener">Website</a>`:''}<button class="sm ghost adm" data-act="delco" data-id="${esc(c.id)}">Remove</button></div>`).join('');
+    (demo?SAMPLE_NOTE('companies'):'')+show.map(c=>`<div class="co${demo?' is-sample':''}"><span class="av" aria-hidden="true">${esc(initials(c.name))}</span><h3>${esc(c.name)}${demo?' '+sampleTag:''}</h3><small>${[c.industry,c.city].filter(Boolean).map(esc).join(', ')}</small>${c.roles?`<p>Hires for: ${esc(c.roles)}</p>`:''}${https(c.site)?`<a href="${esc(c.site)}" target="_blank" rel="noopener">Website</a>`:''}${demo?'':`<button class="sm ghost adm" data-act="delco" data-id="${esc(c.id)}">Remove</button>`}</div>`).join('');
   }
 }
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const isDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
 const fmt=d=>isDate(d)?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):d||'';
 const closed=j=>isDate(j.deadline)&&j.deadline<today();
-const jobRow=j=>`<article class="job"><div><h3>${esc(j.title)}</h3><p class="meta">${[j.company,j.city,j.type||'Job'].filter(Boolean).map(esc).join(', ')}</p>${j.disciplines?`<p class="more">For: ${esc(j.disciplines)}</p>`:''}${j.details||j.via||https(j.link)?`<details><summary>Job details</summary>${j.details?`<p>${esc(j.details)}</p>`:''}${j.via?`<p>Shared with: ${esc(j.via)}</p>`:''}${https(j.link)?`<p><a href="${esc(j.link)}" target="_blank" rel="noopener">Company's job post</a></p>`:''}</details>`:''}</div><div class="side">${j.deadline?`<div class="dl">${closed(j)?'Closed':'Apply by'}<b>${esc(fmt(j.deadline))}</b></div>`:''}${closed(j)?'':`<button class="sm" data-act="prep" data-id="${esc(j.id)}">Get ready for this job</button>`}<button class="sm ghost adm" data-act="deljob" data-id="${esc(j.id)}">Remove</button></div></article>`;
+const jobRow=j=>`<article class="job${j.sample?' is-sample':''}"><div><h3>${esc(j.title)}${j.sample?' '+sampleTag:''}</h3><p class="meta">${[j.company,j.city,j.type||'Job'].filter(Boolean).map(esc).join(', ')}</p>${j.disciplines?`<p class="more">For: ${esc(j.disciplines)}</p>`:''}${j.details||j.via||https(j.link)?`<details><summary>Job details</summary>${j.details?`<p>${esc(j.details)}</p>`:''}${j.via?`<p>Shared with: ${esc(j.via)}</p>`:''}${https(j.link)?`<p><a href="${esc(j.link)}" target="_blank" rel="noopener">Company's job post</a></p>`:''}</details>`:''}</div><div class="side">${j.deadline?`<div class="dl">${closed(j)?'Closed':'Apply by'}<b>${esc(fmt(j.deadline))}</b></div>`:''}${closed(j)?'':`<button class="sm" data-act="prep" data-id="${esc(j.id)}">Get ready for this job</button>`}${j.sample?'':`<button class="sm ghost adm" data-act="deljob" data-id="${esc(j.id)}">Remove</button>`}</div></article>`;
 const byDate=(a,b)=>(closed(a)-closed(b))||String(a.deadline||'9999').localeCompare(String(b.deadline||'9999'));
 function drawJobs(){
   const none='<div class="empty"><h3>New openings are posted here</h3><p>When companies share jobs and internships with universities, you\'ll find them on this page. Until then, apply to the program and tell us the job you want.</p><a class="btn" href="/apply" data-tab="join">Apply now</a></div>';
   const q=$('#jq').value.trim().toLowerCase(),f=$('#jf').value,t=$('#jt').value;
-  const hit=jobs.filter(j=>(!f||j.field===f)&&(!t||j.type===t)&&(!q||[j.title,j.company,j.city,j.disciplines,j.field,j.details].join(' ').toLowerCase().includes(q))).sort(byDate);
-  $('#jMsg').textContent=ready&&hit.length?`${hit.length} ${hit.length===1?'opening':'openings'}`:'';
-  $('#jlist').innerHTML=!ready?wait:!jobs.length?none:!hit.length?'<div class="empty"><h3>No jobs match</h3><p>Try another field or search, or apply anyway and tell us the job you want.</p><a class="btn" href="/apply" data-tab="join">Apply now</a></div>':hit.map(jobRow).join('');
+  const demo=ready&&!jobs.length&&SAMPLE.jobs.length,base=demo?SAMPLE.jobs.map(j=>({...j,sample:true})):jobs;
+  const hit=base.filter(j=>(!f||j.field===f)&&(!t||j.type===t)&&(!q||[j.title,j.company,j.city,j.disciplines,j.field,j.details].join(' ').toLowerCase().includes(q))).sort(byDate);
+  $('#jMsg').textContent=ready&&hit.length?`${hit.length} ${demo?'sample ':''}${hit.length===1?'opening':'openings'}`:'';
+  $('#jlist').innerHTML=!ready?wait:!base.length?none:demo&&hit.length?SAMPLE_NOTE('jobs')+hit.map(jobRow).join(''):!hit.length?'<div class="empty"><h3>No jobs match</h3><p>Try another field or search, or apply anyway and tell us the job you want.</p><a class="btn" href="/apply" data-tab="join">Apply now</a></div>':hit.map(jobRow).join('');
 }
 for(const [id,ev] of [['jq','input'],['jf','change'],['jt','change']])$('#'+id).addEventListener(ev,drawJobs);
 function drawStories(){
@@ -310,7 +315,7 @@ const A={
   field:f=>{$('#jf').value=f;$('#jq').value='';$('#jt').value='';drawJobs();go('openings')},
   region:r=>{$('#ur').value=$('#ur').value===r?'':r;$('#uq').value='';drawUnis()},
   uall:()=>{uAll=true;drawUnis()},
-  prep:id=>{const j=jobs.find(x=>x.id===id);if(!j)return;tab('join');$('#j_job').value=[j.title,j.company].filter(Boolean).join(' at ');if(FIELDS.includes(j.field))$('#j_field').value=j.field;go('contact');toast('Job added to your application')},
+  prep:id=>{const j=jobs.find(x=>x.id===id)||SAMPLE.jobs.find(x=>x.id===id);if(!j)return;tab('join');$('#j_job').value=[j.title,j.company].filter(Boolean).join(' at ');if(FIELDS.includes(j.field))$('#j_field').value=j.field;go('contact');toast('Job added to your application')},
   copy:async()=>{try{await navigator.clipboard.writeText(lastMsg.text);toast('Copied')}catch(e){toast('Copy was blocked. Select the text instead.')}},
   close:()=>$('#dlg').close(),
   admin:()=>{if(!db)return toast(NODB);const on=document.body.classList.toggle('admin');toast(on?'Manage mode on. You can add and remove companies, jobs and stories.':'Manage mode off')},

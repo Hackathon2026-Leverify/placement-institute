@@ -1,0 +1,30 @@
+/* Sample companies and jobs: invented names, shown with a "Sample" label only while no real
+   company or job has been added. They show visitors how these pages work. Add real ones in the admin
+   portal and these disappear automatically. */
+window.GN_SAMPLES = {
+  companies: [
+    { id: 's-co-1', name: 'Northpeak Softworks', industry: 'Software & IT', city: 'Lahore', roles: 'Junior developers, QA testers, data analysts' },
+    { id: 's-co-2', name: 'Crescent Ledger & Co.', industry: 'Accounting & audit', city: 'Karachi', roles: 'Audit trainees, junior accountants, tax assistants' },
+    { id: 's-co-3', name: 'Saffron Lane Foods', industry: 'FMCG', city: 'Lahore', roles: 'Management trainees, sales officers, brand assistants' },
+    { id: 's-co-4', name: 'Margalla Care Clinics', industry: 'Healthcare', city: 'Islamabad', roles: 'Staff nurses, pharmacists, front desk officers' },
+    { id: 's-co-5', name: 'Kitecompass Digital', industry: 'Marketing & media', city: 'Karachi', roles: 'Content writers, social media executives, designers' },
+    { id: 's-co-6', name: 'Riverstone Build Engineering', industry: 'Construction & engineering', city: 'Faisalabad', roles: 'Site engineers, QA/QC engineers, draftspersons' },
+    { id: 's-co-7', name: 'Bluewater Route Logistics', industry: 'Supply chain', city: 'Karachi', roles: 'Operations trainees, warehouse supervisors, procurement assistants' },
+    { id: 's-co-8', name: 'Lantern Learning Academy', industry: 'Education', city: 'Peshawar', roles: 'Teachers, academic coordinators, HR assistants' }
+  ],
+  jobs: [
+    { id: 's-job-1', title: 'Junior Software Engineer', company: 'Northpeak Softworks', city: 'Lahore', type: 'Job', field: 'Computing & IT', disciplines: 'BS Computer Science, Software Engineering, IT', deadline: '2027-02-15', details: 'Build and test web features in JavaScript and Node.js with a senior mentor. Good knowledge of one programming language, Git and basic SQL. Fresh graduates welcome.' },
+    { id: 's-job-2', title: 'Data Analyst Intern (3 months)', company: 'Northpeak Softworks', city: 'Remote', type: 'Internship', field: 'Computing & IT', disciplines: 'Computer Science, Statistics, Economics, Business', deadline: '2027-01-31', details: 'Clean data, build Excel and Power BI dashboards and present weekly insights. Paid internship with a chance of a full-time offer.' },
+    { id: 's-job-3', title: 'Audit Trainee', company: 'Crescent Ledger & Co.', city: 'Karachi', type: 'Job', field: 'Accounting & Finance', disciplines: 'B.Com, BBA (Finance), ACCA, CA students', deadline: '2027-02-28', details: 'Join audit teams on client assignments: testing controls, preparing working papers and bank reconciliations. Study support for ACCA or CA.' },
+    { id: 's-job-4', title: 'Junior Accountant', company: 'Crescent Ledger & Co.', city: 'Lahore', type: 'Job', field: 'Accounting & Finance', disciplines: 'B.Com, BBA, M.Com', deadline: '2027-02-10', details: 'Book-keeping, month-end close, payroll support and tax filing assistance. Strong Excel required.' },
+    { id: 's-job-5', title: 'Management Trainee Officer', company: 'Saffron Lane Foods', city: 'Lahore', type: 'Job', field: 'Business & Marketing', disciplines: 'BBA, MBA, any discipline with leadership experience', deadline: '2027-03-05', details: 'A 12-month rotation across sales, marketing and supply chain, then a permanent role. Assessment centre and panel interview.' },
+    { id: 's-job-6', title: 'Sales Officer', company: 'Saffron Lane Foods', city: 'Multan', type: 'Job', field: 'Business & Marketing', disciplines: 'BBA, B.Com, any graduate', deadline: '2027-02-20', details: 'Manage retailer and distributor relationships in your territory and meet monthly sales targets. Travel within the region.' },
+    { id: 's-job-7', title: 'Staff Nurse', company: 'Margalla Care Clinics', city: 'Islamabad', type: 'Job', field: 'Medicine & Health', disciplines: 'BSc Nursing (PNC registered)', deadline: '2027-02-25', details: 'Patient care on day and night shifts, medication rounds and accurate records. Induction and clinical mentorship provided.' },
+    { id: 's-job-8', title: 'Pharmacist Trainee', company: 'Margalla Care Clinics', city: 'Rawalpindi', type: 'Internship', field: 'Pharmacy', disciplines: 'Pharm-D', deadline: '2027-01-30', details: 'Dispensing under supervision, stock control and patient counselling at the clinic pharmacy.' },
+    { id: 's-job-9', title: 'Social Media Executive', company: 'Kitecompass Digital', city: 'Karachi', type: 'Job', field: 'Media, Design & Arts', disciplines: 'Mass Communication, Media Studies, Marketing', deadline: '2027-02-12', details: 'Plan and post content for brand accounts, write captions in English and Urdu, and report on reach and engagement.' },
+    { id: 's-job-10', title: 'Graduate Site Engineer', company: 'Riverstone Build Engineering', city: 'Faisalabad', type: 'Job', field: 'Engineering', disciplines: 'BSc Civil Engineering (PEC registered)', deadline: '2027-03-01', details: 'Supervise site work against drawings, check quality and safety, and prepare daily progress reports.' },
+    { id: 's-job-11', title: 'Operations Trainee', company: 'Bluewater Route Logistics', city: 'Karachi', type: 'Job', field: 'Supply chain & Operations', disciplines: 'BBA, Supply Chain, Industrial Engineering', deadline: '2027-02-18', details: 'Plan shipments, track deliveries and improve warehouse processes using data.' },
+    { id: 's-job-12', title: 'HR Intern', company: 'Lantern Learning Academy', city: 'Peshawar', type: 'Internship', field: 'HR & Administration', disciplines: 'BBA (HR), Psychology, Social Sciences', deadline: '2027-02-05', details: 'Support hiring, onboarding and staff records for a growing school network.' },
+    { id: 's-job-13', title: 'English Teacher (O and A Level)', company: 'Lantern Learning Academy', city: 'Peshawar', type: 'Job', field: 'Education', disciplines: 'BS or MA English, B.Ed', deadline: '2027-02-22', details: 'Teach English language and literature to secondary classes, plan lessons and track student progress.' }
+  ]
+};

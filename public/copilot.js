@@ -177,6 +177,7 @@ function draw(){
 /* ---------- job cards: fit badge + check button ---------- */
 function badges(){
   document.querySelectorAll('.job [data-act="prep"]').forEach(b=>{
+    if(b.closest('.is-sample'))return;
     const side=b.parentElement,id=b.dataset.id,f=me.fits[id];
     let k=side.querySelector('.cp-fitbtn');
     if(!k){k=document.createElement('button');k.className='sm ghost cp-fitbtn';k.dataset.cp='fit';k.dataset.id=id;side.insertBefore(k,b.nextSibling)}

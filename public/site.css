@@ -368,3 +368,6 @@ dialog .small{margin-bottom:16px}
 }
 @media(max-width:380px){.logo span{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* sample listings */
+.sample-note{grid-column:1/-1;margin:0 0 16px;padding:12px 16px;border:1px dashed var(--orange);border-radius:12px;font-size:15px}
+.sample-tag{display:inline-block;vertical-align:3px;margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--orange);color:var(--orange);font:700 11px/1.4 var(--body);letter-spacing:.08em;text-transform:uppercase}

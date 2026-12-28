@@ -29,7 +29,13 @@
   function paint() {
     document.body.classList.toggle('pi-in', !!me);
     const b = $('#acctBtn');
-    if (b) { b.textContent = me ? first(me.name) || 'My account' : 'Sign in'; b.setAttribute('aria-label', me ? 'My dashboard, signed in as ' + me.name : 'Sign in or create an account'); b.href = '/my-career'; }
+    if (b) {
+      b.textContent = me ? first(me.name) || 'My account' : 'Sign in';
+      b.setAttribute('aria-label', me ? 'Account menu, signed in as ' + me.name : 'Sign in or create an account');
+      b.href = '/my-career';
+      if (me) { b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); } else { b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); }
+    }
+    closeMenu();
     const gate = $('#meGate');
     if (gate) gate.innerHTML = me ? '' : `
       <div class="acct-gate">
@@ -126,11 +132,44 @@
     e.preventDefault();
     if (a.dataset.acct === 'signout') signOut(); else open(a.dataset.acct);
   });
-  // header button: signed out opens sign in; signed in goes to the dashboard
+  /* ---------- header account menu (signed in): dashboard, settings, sign out ---------- */
+  function closeMenu() {
+    const m = $('#acctMenu'); if (m) m.remove();
+    const b = $('#acctBtn'); if (b && me) b.setAttribute('aria-expanded', 'false');
+  }
+  function openMenu(b) {
+    closeMenu();
+    const m = document.createElement('div');
+    m.id = 'acctMenu'; m.className = 'acct-menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = `<p class="acct-menu-who"><b>${esc(me.name)}</b><span>${esc(me.email)}</span></p>
+      <a role="menuitem" href="/my-career">My dashboard</a>
+      <button type="button" role="menuitem" data-acct="settings">Account settings</button>
+      <button type="button" role="menuitem" class="acct-out" data-acct="signout">Sign out</button>`;
+    document.body.appendChild(m);
+    const r = b.getBoundingClientRect();
+    m.style.top = (r.bottom + 8) + 'px';
+    m.style.right = Math.max(8, innerWidth - r.right) + 'px';
+    b.setAttribute('aria-expanded', 'true');
+    m.querySelector('[role=menuitem]').focus();
+  }
+  // header button: signed out opens sign in; signed in opens the account menu
   document.addEventListener('click', e => {
-    const b = e.target.closest('#acctBtn'); if (!b || me) return;
-    e.preventDefault(); e.stopPropagation(); open('signin');
+    const b = e.target.closest('#acctBtn');
+    if (!b) { if (!e.target.closest('#acctMenu')) closeMenu(); return; }
+    e.preventDefault(); e.stopPropagation();
+    if (!me) return open('signin');
+    if ($('#acctMenu')) closeMenu(); else openMenu(b);
   }, true);
+  document.addEventListener('click', e => { if (e.target.closest('#acctMenu [role=menuitem]')) setTimeout(closeMenu, 0); });
+  document.addEventListener('keydown', e => {
+    const m = $('#acctMenu'); if (!m) return;
+    if (e.key === 'Escape') { closeMenu(); $('#acctBtn')?.focus(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const items = [...m.querySelectorAll('[role=menuitem]')], i = items.indexOf(document.activeElement);
+      items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); e.preventDefault();
+    }
+  });
+  addEventListener('resize', closeMenu); addEventListener('scroll', closeMenu, { passive: true });
 
   /* ---------- page views for the owner ---------- */
   let lastPath = '';

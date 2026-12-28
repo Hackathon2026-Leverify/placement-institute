@@ -35,3 +35,10 @@ body:not(.pi-in) [data-page="me"] .cp-tiles{display:none}
   .acct-btn{padding:6px 12px;font-size:14px}
 }
 @media (max-width:460px){ .acct-btn{max-width:7em;padding:6px 10px} nav .wrap{gap:10px} }
+/* signed-in account menu in the header */
+.acct-menu{position:fixed;z-index:60;min-width:220px;max-width:calc(100vw - 16px);background:#0b0e3f;color:#f3f5ff;border:1px solid rgba(243,245,255,.25);border-radius:14px;padding:8px;box-shadow:0 18px 40px -14px #000c;display:flex;flex-direction:column;animation:agMsg .18s}
+.acct-menu-who{margin:4px 10px 8px;display:flex;flex-direction:column;gap:2px;font-size:14px;border-bottom:1px solid rgba(243,245,255,.18);padding-bottom:10px}
+.acct-menu-who span{color:#bcc3f0;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.acct-menu a,.acct-menu button{all:unset;box-sizing:border-box;display:block;padding:10px 12px;border-radius:8px;font:600 15px/1.2 var(--body,system-ui,sans-serif);color:#f3f5ff;cursor:pointer}
+.acct-menu a:hover,.acct-menu button:hover,.acct-menu a:focus-visible,.acct-menu button:focus-visible{background:rgba(255,255,255,.1);outline:2px solid #ff6b1a;outline-offset:-2px}
+.acct-menu .acct-out{color:#ff8a4c}

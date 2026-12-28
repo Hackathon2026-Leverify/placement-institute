@@ -1,8 +1,8 @@
-/* gradnudge brand: the wordmark ("grad" + lime "nudge.") and Nudge, the assistant's mascot */
-:root{--gn-lime:#c5f467;--gn-navy:#161b33}
+/* gradnudge brand: the wordmark ("grad" + orange "nudge.", in the site colours) and Nudge, the assistant's mascot */
+:root{--gn-accent:#ff6b1a;--gn-navy:#0b0e3f}
 .gn-word{font-family:var(--display,"Bricolage Grotesque",system-ui,sans-serif);font-weight:800;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 .gn-word b{font-weight:inherit;color:inherit}
-.gn-word i{font-style:normal;color:var(--gn-lime)}
+.gn-word i{font-style:normal;color:var(--gn-accent)}
 
 /* header and footer logo */
 .logo .gn-word{font-size:27px}

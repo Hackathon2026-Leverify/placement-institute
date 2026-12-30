@@ -13,7 +13,7 @@ import { loadSeed } from '../src/store.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pub = path.join(root, 'public');
-const MAIN_URL = 'https://placement-institute-pk.netlify.app';
+const MAIN_URL = 'https://gradnudge.netlify.app';
 const VERSIONS = {
   a: { css: '/theme-a.css', js: '' },
   b: { css: '/theme-b.css', js: '<script src="/motion-b.js"></script>' },

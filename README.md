@@ -44,7 +44,7 @@ The career readiness and placement website, with the same design and features as
 ## Dashboards
 
 **Live on Netlify.**
-- Website: https://placement-institute-pk.netlify.app. The API runs as a Netlify Function (`netlify/functions/api.mjs`, the same Express app) with Netlify Blobs (store `pi-data`) as the database. Function settings: `SESSION_SECRET`, `ALLOWED_ORIGINS`, `SITE_URL`.
+- Website: https://gradnudge.netlify.app. The API runs as a Netlify Function (`netlify/functions/api.mjs`, the same Express app) with Netlify Blobs (store `pi-data`) as the database. Function settings: `SESSION_SECRET`, `ALLOWED_ORIGINS`, `SITE_URL`.
 - Admin portal: https://placement-institute-admin.netlify.app, a separate Netlify site (`dist/admin-portal`) that forwards `/api/*` to the website. It is behind Netlify Team protection, and then the owner password.
 - Build: `node scripts/build-site.mjs c --public --live`. Deploy: `netlify deploy --prod --dir dist/site --functions netlify/functions --no-build`, then `netlify deploy --prod --dir dist/admin-portal --site placement-institute-admin --no-build`.
 - Owner password: `npm run owner-password` (needs the Netlify CLI, logged in, in this folder). Run it again any time to change it.

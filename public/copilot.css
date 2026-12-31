@@ -171,3 +171,11 @@ body.cp-lock{overflow:hidden}
 .cp-verdict{font-weight:700;margin:0 0 8px}
 .cp-grade details{margin:8px 0}.cp-grade summary{cursor:pointer;font-weight:700;color:var(--orange)}
 .cp-grade details p,.cp-grade details li{margin:6px 0;line-height:1.55}.cp-listen ul{padding-left:20px;margin:6px 0}
+.cp-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.cp-opts label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+.cp-opts select{font:inherit;font-weight:400;padding:9px 10px;border-radius:8px}
+.cp-timer{float:right;font-variant-numeric:tabular-nums;opacity:.8}.cp-timer.long{color:var(--orange);opacity:1}
+.cp-tbl{width:100%;border-collapse:collapse;margin:12px 0}.cp-tbl th,.cp-tbl td{text-align:left;padding:8px;border-bottom:1px solid #ffffff22}
+.cp-report h4{margin:18px 0 6px}.cp-next li{margin:6px 0}
+.cp-setup{display:block}.cp-setup input[name=role]{display:block;width:100%;height:auto;min-height:0;margin:0}
+.cp-setup .cp-opts{width:100%}.cp-opts label{color:#f3f5ff}.cp-opts select{width:100%;height:auto;min-height:44px}
